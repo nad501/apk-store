@@ -1000,7 +1000,8 @@ function showPage(id) {
   if(id === 'hacking') loadHackingPage();
   if(id === 'admin_payments') loadAdminPayments();
 }
-          // ================= Search =================
+
+// ================= Search =================
 function liveSearch() {
   let q = document.getElementById('global-search').value.trim();
   let res = document.getElementById('search-results-list');
@@ -1021,7 +1022,7 @@ function liveSearch() {
         <div style="font-size:20px;color:gray;">›</div></div>`;
     });
   }
-  res.innerHTML = html || '<p style="text-align:center;color:gray;">لا توجد نتائج.</p>';
+    res.innerHTML = html || '<p style="text-align:center;color:gray;">لا توجد نتائج.</p>';
 }
 
 // ================= User Profile Modal =================
@@ -1306,7 +1307,7 @@ function loadPosts() {
         rH += `<button class="reaction-btn ${myR===t?'active':''}" onclick="react(${p.id},'${t}')">${types[t]}${counts[t]?` ${counts[t]}`:''}</button>`; 
     }
 
-    let deleteBtn = (p.authorUser === currentUser.user || currentUser.role === 'admin') 
+    let deleteBtn = (p.authorUser === currentUser.user || currentUser.role === 'admin')
         ? `<button onclick="deletePost(${p.id})" style="background:transparent; border:none; color:#dc3545; cursor:pointer; font-size:18px; width:auto; padding:0 10px;">🗑️</button>` : '';
 
     let postMedia = p.postImage ? (p.postImageType === 'video' ? `<video src="${p.postImage}" controls style="width:100%; border-radius:8px; margin-top:10px; max-height:300px; object-fit:cover;"></video>` : `<img src="${p.postImage}" style="width:100%; border-radius:8px; margin-top:10px; max-height:300px; object-fit:cover;">`) : '';
@@ -1502,7 +1503,7 @@ function loadChats() {
 let unreadBadge = "";
 if (c.type === 'private') {
     let otherUser = c.members.find(m => m !== currentUser.user);
-    let hasUnread = db.messages && db.messages.some(m => m.sender === otherUser && m.receiver === currentUser.user && !m.is_read);
+    let hasUnread = c.messages && c.messages.some(m => m.sender === otherUser && m.receiver === currentUser.user && !m.is_read);
     if (hasUnread) {
         unreadBadge = `<span style="color:#4caf50; font-size:10px; font-weight:bold; margin-right:5px;">● رسالة جديدة</span>`;
     }
@@ -1526,21 +1527,25 @@ function createGroup() {
   saveDB(); document.getElementById('group-name').value = ''; showPage('chats'); showToast('تم إنشاء المجموعة ✅');
 }
 
-function openChat(id) {
-  currentChatId = id; let c = db.chats.find(x => x.id === id);
+async function openChat(id) {
+  currentChatId = id; 
+  let c = db.chats.find(x => x.id === id);
   if(!c) return;
   if(!c.members.includes(currentUser.user)) { c.members.push(currentUser.user); saveDB(); }
   let title = c.type === 'group' ? c.name : (c.members.find(m => m !== currentUser.user) || 'مستخدم');
   document.getElementById('chat-room-title').innerText = title;
-  showPage('chat_room'); renderChat();
-// تعليم الرسائل كمقروءة
-if (currentUser && selectedTargetUser) {
-    try {
-        await supabaseClient.from('messages')
-            .update({ is_read: true })
-            .eq('receiver', currentUser.user)
-            .eq('sender', selectedTargetUser);
-    } catch (e) { console.log('فشل تعليم الرسائل كمقروءة', e); }
+  showPage('chat_room'); 
+  renderChat();
+  
+  // تعليم الرسائل كمقروءة
+  if (currentUser && selectedTargetUser) {
+      try {
+          await supabaseClient.from('messages')
+              .update({ is_read: true })
+              .eq('receiver', currentUser.user)
+              .eq('sender', selectedTargetUser);
+      } catch (e) { console.log('فشل تعليم الرسائل كمقروءة', e); }
+  }
 }
 }
 
@@ -2656,7 +2661,9 @@ document.body.addEventListener('touchend', e => {
     spinner.style.top = '-60px';
     setTimeout(() => spinner.classList.add('hidden'), 300);
   }
-  touchStart = 0;
+    touchStart = 0;
+}); // <--- هذا القوس يقفل دالة touchend
+
 async function logAction(action, details = '') {
     if (!currentUser) return;
     try {
@@ -2667,7 +2674,6 @@ async function logAction(action, details = '') {
         }]);
     } catch (e) { console.log(e); }
 }
-});
 // --- الميزة 4: كتم الإشعارات ---
 let isDND = false;
 
@@ -2862,6 +2868,7 @@ function generateAttackMethod() {
 
     resultBox.innerHTML = text;
     resultBox.style.display = 'block';
+    }
 // --- الميزة: البحث في لوحة المالك ---
 function filterAdminTable() {
     // جلب النص المكتوب في البحث
@@ -2882,7 +2889,6 @@ function filterAdminTable() {
             row.style.display = 'none';
         }
     });
-}
 }
 window.onload = () => {
     syncFromSupabase();
