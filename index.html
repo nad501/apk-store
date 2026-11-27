@@ -259,6 +259,40 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   </div>
 </div>
 
+<div id="identity-verification-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#1a1a1a; z-index:99999; overflow-y:auto; box-sizing:border-box;">
+    <div onclick="document.getElementById('identity-verification-modal').style.display='none'" style="position:absolute; top:15px; left:15px; color:#fff; font-size:24px; font-weight:bold; cursor:pointer; z-index:10000;">×</div>
+    <div id="id-upload-view" style="padding:60px 20px 20px 20px;">
+        <h3 style="color:#fff; text-align:center; margin-bottom:20px;">تأكيد الهوية</h3>
+        <div style="background:#222; padding:20px; border-radius:10px; color:#ddd; font-size:14px; line-height:1.6; margin-bottom:20px;">
+            <p>مرحباً عزيزي المستخدم،</p>
+            <p>هنا ستقوم بتأكيد هويتك الشخصية يجب ان تكون الهوية مشابهه للأسم الذي في ملفك الشخصي حتى لو كان مزخرفاً يجب تطابق الاسم والمواليد الخاصة بك.</p>
+            <p>نحن فريق دعم Rat-Man47 نقدم هذه الميزة لجميع مستخدمي تطبيقنا لتأكيد ملفاتهم الشخصية وعدم تعرضها للأنتحال.</p>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <div style="flex:1; height:120px; background:#333; border:2px dashed #555; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; cursor:pointer; overflow:hidden; position:relative;" onclick="document.getElementById('id-front-input').click()">
+                <span id="id-front-text" style="color:#aaa; font-size:12px; text-align:center;">رفع صورة هويتك +<br>الوجه الأمامي</span>
+                <img id="id-front-preview" style="display:none; width:100%; height:100%; object-fit:cover; position:absolute;">
+            </div>
+            <input type="file" id="id-front-input" accept="image/*" style="display:none;" onchange="previewID(this, 'id-front-preview', 'id-front-text')">
+            <div style="flex:1; height:120px; background:#333; border:2px dashed #555; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; cursor:pointer; overflow:hidden; position:relative;" onclick="document.getElementById('id-back-input').click()">
+                <span id="id-back-text" style="color:#aaa; font-size:12px; text-align:center;">الوجه الخلفي +</span>
+                <img id="id-back-preview" style="display:none; width:100%; height:100%; object-fit:cover; position:absolute;">
+            </div>
+            <input type="file" id="id-back-input" accept="image/*" style="display:none;" onchange="previewID(this, 'id-back-preview', 'id-back-text')">
+        </div>
+        <button onclick="submitIdentity()" style="width:100%; padding:15px; background:#4caf50; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; margin-bottom:20px;">إرسال بطاقة هويتك</button>
+    </div>
+    <div id="id-success-view" style="display:none; background:#fff; color:#000; min-height:100vh; padding:60px 20px 20px 20px; text-align:center; box-sizing:border-box;">
+        <div style="font-size:50px; margin-bottom:20px;">®️</div>
+        <ul style="text-align:right; font-size:15px; line-height:1.8; margin-bottom:30px; padding-right:20px; list-style-type:disc;">
+            <li>سيتم مراجعة هويتك من قبل فريق الدعم الرسمي خلال 24 ساعة.</li>
+            <li>اذا كانت الهوية لا تتطابق مع متطلباتنا فسيتم رفضها.</li>
+            <li>شكرا لثقتك بنا فريق دعم Rat-Man47.</li>
+        </ul>
+        <p style="color:#888; font-size:13px; margin-top:40px; line-height:1.5;">بريدنا الإلكتروني للتواصل معنا<br><strong style="color:#555;">ratman47.official@gmail.com</strong></p>
+    </div>
+</div>
+
 <div class="top-bar">
   <div class="menu-icon" onclick="showPage('settings')">☰</div>
   <h1>Rat-Man47</h1>
@@ -495,7 +529,7 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
       <button class="btn-gray" onclick="showPage('hacking')" style="margin-bottom:10px; background:#222; color:#00ff00; font-weight:bold; border:1px solid #00ff00;">💻 زر القرصنة</button>  
       <button class="btn-gray hidden" id="admin-panel-btn" onclick="showPage('admin')" style="margin-bottom:10px;background:#ffd700;color:black;">لوحة الإدارة 👑</button>
       <button class="btn-gray" onclick="toggleDND()" style="margin-bottom:10px;">🔕 كتم الإشعارات</button>
-      <button class="btn-blue" onclick="showPage('cloud_storage'); if(document.getElementById('cloud-lock-screen')) { document.getElementById('cloud-lock-screen').style.display='block'; document.getElementById('cloud-content').style.display='none'; }" style="margin-bottom:10px; width:100%;">☁️ التخزين السحابي</button>
+      <button class="btn-blue" onclick="showPage('cloud-storage'); if(document.getElementById('cloud-lock-screen')) { document.getElementById('cloud-lock-screen').style.display='block'; document.getElementById('cloud-content').style.display='none'; }" style="margin-bottom:10px; width:100%;">☁️ التخزين السحابي</button>
       <button class="btn-yellow" onclick="showPage('my-stars'); loadMyStars();" style="margin-bottom:10px; color:black; font-weight:bold;">⭐ نجومي</button>
       <button class="btn-gray" onclick="showPage('notifications'); loadNotifications();" style="margin-bottom:10px;">🔔 الإشعارات</button>
       <button class="btn-gray" onclick="showPage('blocked-list'); loadBlockedListUI();" style="margin-bottom:10px;">🚫 قائمة المحظورين</button>
@@ -629,26 +663,8 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
 
   <div id="verify-modal" class="modal-overlay hidden">
     <div class="modal-box">
-      <h2 style="color:red; margin-bottom:15px;">Rat-Man47 ✔️</h2>
-      <ul style="text-align:right; line-height:1.8; margin-bottom:20px; font-size:14px;">
-        <li>يجب الدفع ومن ثم يتم منحك العلامة.</li>
-        <li>سيتم إرسال قرارنا لك بشأن كيفية الدفع.</li>
-        <li>سنمنحك هذه العلامه بموجب حماية حسابك.</li>
-      </ul>
-      <button class="btn-gray" onclick="submitVerification()">المتابعة</button>
-      <button class="btn-red" onclick="closeModal('verify-modal')" style="margin-top:10px;">إلغاء</button>
-    </div>
-  </div>
-
-  <div class="bottom-nav" id="main-bottom-nav">
-    <div class="nav-item" onclick="showPage('home')" id="nav-home"><span>🏠</span><span>الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('friends')" id="nav-friends"><span>👥</span><span>الأصدقاء</span></div>
-    <div class="nav-item" onclick="showPage('chats')" id="nav-chats"><div class="chat-badge-container"><span>💬</span><span class="badge" id="chats-badge" style="display:none;">0</span></div><span>الدردشات</span></div>
-    <div class="nav-item" onclick="showPage('notifications')" id="nav-notifications"><div class="chat-badge-container"><span>🔔</span><span class="badge" id="notif-badge" style="display:none;">0</span></div><span>الإشعارات</span></div>
-    <div class="nav-item" onclick="showPage('settings')" id="nav-settings"><span>☰</span><span>الإعدادات</span></div>
-  </div>
-                                                                                                       </div>
-                                                                                                       <script>
+      <h2 style="color:red; margin-bottom:1
+        <script>
 // ================= SUPABASE SETUP =================
 const SUPABASE_URL = "https://msnxdfjjdtqcmbrbneuw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zbnhkZmpqZHRxY21icmJuZXV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzOTIwMzYsImV4cCI6MjEwODk2ODAzNn0.zE9_YfSfIsU_enkU-iLxMlEbi7aK45fBrAoLEVr99_g";
@@ -1899,4 +1915,4 @@ window.onload = () => {
 };
 </script>
 </body>
-  </html>
+                                                                                                                                                                                                                                    </html>
