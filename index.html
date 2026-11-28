@@ -961,7 +961,7 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
 
 <div id="reel-upload-modal" class="modal-overlay hidden">
   <div class="modal-box">
-    <h3 style="margin-bottom:15px;">🎬 نشر ريل جديد</h3>
+    <h3 style="margin-bottom:15px;">🎬 نشر ريريل جديد</h3>
     <input type="file" id="reel-file" accept="video/*,image/*">
     <textarea id="reel-caption" rows="2" placeholder="وصف الريل (اختياري)..."></textarea>
     <p style="font-size:11px; color:#ffd700; margin-bottom:10px;">💡 كل 1000 مشاهدة = 10 نجوم</p>
@@ -2136,7 +2136,7 @@ function renderChat() {
       return;
     }
     
-    // الرسالة محذوفة بسبب مخالفة القواعد → مستطيل أحمر دمي بمحتوى أبيض
+    // رسالة محذوفة → مستطيل أحمر دمي بمحتوى أبيض
     if(m.isRemovedByCommunity || m.isDeleted || isSenderSuspended || isSenderDeactivated) {
       con.innerHTML += bloodHtml;
       return;
