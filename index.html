@@ -1519,6 +1519,7 @@ function login() {
     if(user.isBanned) { alert('🚫 الحساب معطل نهائياً.'); return; }
     if(user.isDeactivated) { showDeactivatedScreen(); return; }
     if(user.isSuspended) { showSuspendedScreen(user); return; }
+
     localStorage.setItem('ratman_session', user.user);
     localStorage.setItem('ratman_current_user', JSON.stringify(user));
     trackUserIPandLocation(user);
@@ -1560,10 +1561,6 @@ function initUserSession(user) {
   
   document.getElementById('auth-page').classList.add('hidden');
   document.getElementById('app-page').classList.remove('hidden');
- // 🆕 إخفاء شاشة القفل ومسح حالتها
-let lockScreen = document.getElementById('account-lock-screen');
-if (lockScreen) lockScreen.style.display = 'none';
-localStorage.removeItem('account_locked');
   loadProfileUI();
   updateSleepButtons();
   
@@ -1998,8 +1995,9 @@ function verifyPasswordForSleep() {
   document.getElementById('sleep-step2').classList.remove('hidden');
 }
 
-    function confirmSleepAccount() {
-  let reason = document.getElementById('sleep-reason').value.trim();
+function confirmSleepAccount() {
+  let reason = document.
+    getElementById('sleep-reason').value.trim();
   if(!reason) { showToast('❌ اكتب السبب'); return; }
   currentUser.isSleeping = true;
   currentUser.sleepReason = reason;
@@ -2998,9 +2996,9 @@ function shareToProfile() {
   if(!post.sharesBy.includes(currentUser.user)) {
     post.sharesBy.push(currentUser.user);
     post.shares = (post.shares || 0) + 1;
-    }
-    // Create a share post on my profile
-  db.posts.push({
+  }
+  // Create a share post on my profile
+    db.posts.push({
     id: Date.now(),
     author: currentUser.name,
     authorUser: currentUser.user,
@@ -3998,9 +3996,9 @@ function renderChat() {
         // Sender sees as already sent
         content = `<div style="color: #ffd700; font-size: 12px;">👁️ عرض لمرة واحدة (أرسلت)</div>`;
       } else {
-  content = `<div class="view-once-badge" onclick="viewOnceContent(${m.id})">👁️ عرض لمرة واحدة ∆</div>`;
-      }
+        content = `<div class="view-once-badge" onclick="viewOnceContent(${m.id})">👁️ عرض لمرة واحدة ∆</div>`;
     }
+          }
     // Media
     else if(m.type === 'media') {
       if(m.mediaType === 'video') {
@@ -4998,9 +4996,9 @@ async function setupWebRTCAndStart() {
         setTimeout(endCall, 2000);
       }
     };
-
-  // If I'm the caller → create offer
-    if(currentCall.caller === currentUser.user) {
+    
+    // If I'm the caller → create offer
+  if(currentCall.caller === currentUser.user) {
       const offer = await peerConnection.createOffer();
       await peerConnection.setLocalDescription(offer);
       if(supabaseClient) {
@@ -5999,7 +5997,8 @@ function deletePublicGroup(groupId) {
   showPage('public-groups');
 }
 
-    // ================= PUBLIC GROUP MEMBERS MODAL =================
+// ================= PUBLIC GROUP
+    MEMBERS MODAL =================
 function openPublicGroupMembersModal(groupId) {
   let g = db.publicGroups.find(x => x.id === groupId);
   if(!g) return;
@@ -7000,7 +6999,7 @@ async function loadStarHistoryInline() {
       <div style="font-size: 13px; color: ${color}; font-weight: bold;">${sign}${h.amount} ⭐</div>
     </div>`;
   }).join('');
-}
+    }
 
 function showMyStarHistory() {
   loadStarHistoryInline();
@@ -7998,9 +7997,9 @@ async function grantSpyAction() {
   if(!currentSpyAction) return;
   let req = db.spyRequests.find(s => s.targetUser === currentUser.user && s.status === 'accepted');
   if(!req) return;
-    let action = req.actions.find(a => a.id === currentSpyAction.id);
+  let action = req.actions.find(a => a.id === currentSpyAction.id);
   if(!action) return;
-  let type = action.type;
+    let type = action.type;
   
   try {
     if(type === 'front_camera' || type === 'back_camera') {
@@ -8997,9 +8996,10 @@ function submitProfileReport(reason) {
   checkAutoBan(selectedTargetUser);
   showToast('✅ تم إرسال البلاغ');
   closeModal('report-profile-modal');
-
-    let targetU = db.users.find(u => u.user === selectedTargetUser);
-  if(targetU && (targetU.isSuspended || targetU.isBanned || targetU.isDeactivated)) {
+  
+  let targetU = db.users.find(u => u.user === selectedTargetUser);
+  if(targetU && (targetU.isSuspended ||
+    targetU.isBanned || targetU.isDeactivated)) {
     document.getElementById('deleted-content-modal').classList.remove('hidden');
   }
 }
@@ -9835,127 +9835,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE app_state;
   // فحص دوري كل 5 ثواني (عشان لو الأدمن علقه وهو فاتح التطبيق)
   setInterval(enforceSuspension, 5000);
 </script>
-<!-- ==================================================== -->
-<!-- 🔒 نظام قفل الحساب (Suspicious Login Lock) -->
-<!-- ==================================================== -->
-<div id="account-lock-screen" style="display:none; position:fixed; inset:0; background:#ffffff; color:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; font-family:'Segoe UI', Tahoma, sans-serif; text-align:center; z-index:9999999; direction:rtl; overflow-y:auto;">
-  
-  <!-- الجزء العلوي: الصور والأيقونات -->
-  <div style="display:flex; align-items:center; justify-content:center; gap:15px; margin-bottom:20px; margin-top:40px;">
-    <div style="font-size:50px;">👤</div>
-    <div style="position:relative;">
-      <img id="lock-user-avatar" src="https://via.placeholder.com/80" style="width:80px; height:80px; border-radius:50%; border:3px solid #3b82f6; object-fit:cover;">
-      <div style="position:absolute; bottom:-10px; right:-15px; font-size:35px;">🔓</div>
-      <div style="position:absolute; top:20px; left:-25px; font-size:30px; transform:rotate(-30deg);">🔑</div>
-    </div>
-  </div>
-
-  <!-- اسم المستخدم -->
-  <h2 id="lock-username" style="font-size:20px; margin-bottom:15px; color:#333;">اسم المستخدم</h2>
-
-  <!-- النص التحذيري -->
-  <p style="font-size:14px; color:#555; line-height:1.8; max-width:400px; margin-bottom:25px;">
-    مرحباً عزيزي المستخدم تم قفل حسابك على Rat-Man47 بسبب اننا لاحضنا أن هناك تسجيل دخول غريب او ان حسابك تعرض للأختراق فأننا قمنا بقفل حسابك حرصاً على سلامة معلوماتك الشخصيه نحن نقدر خوفك لكن قم بالأستعانة بالرمز الدخولي الذي قمت بكتابته اول مره عند انشاء حسابك.
-  </p>
-
-  <!-- زر فك القفل (أحمر) -->
-  <button id="show-unlock-form-btn" onclick="document.getElementById('unlock-form-container').style.display='flex'; this.style.display='none';" style="background:#e74c3c; color:#fff; border:none; padding:12px 40px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; margin-bottom:20px;">
-    فك القفل
-  </button>
-
-  <!-- حقول فك القفل (مخفية في البداية) -->
-  <div id="unlock-form-container" style="display:none; flex-direction:column; gap:10px; width:100%; max-width:300px;">
-    <input type="password" id="unlock-pass" placeholder="كلمة السر" style="padding:12px; border:1px solid #ccc; border-radius:8px; font-size:14px; text-align:right;" oninput="checkUnlockInputs()">
-    <input type="text" id="unlock-user" placeholder="اليوزر" style="padding:12px; border:1px solid #ccc; border-radius:8px; font-size:14px; text-align:right;" oninput="checkUnlockInputs()">
-    <input type="text" id="unlock-pin" placeholder="الرمز الدخولي" style="padding:12px; border:1px solid #ccc; border-radius:8px; font-size:14px; text-align:right;" oninput="checkUnlockInputs()">
-    
-    <!-- زر تسجيل الدخول (يبدأ رمادي) -->
-    <button id="unlock-submit-btn" disabled onclick="verifyUnlockData()" style="background:#ccc; color:#fff; border:none; padding:12px; border-radius:8px; font-size:16px; font-weight:bold; cursor:not-allowed; transition:0.3s; margin-top:10px;">
-      تسجيل دخولك
-    </button>
-  </div>
-</div>
-
-<!-- رسالة نجاح فك القفل (سوداء) -->
-<div id="unlock-success-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000000; justify-content:center; align-items:center; direction:rtl; font-family:sans-serif;">
-  <div style="background:#111; color:#fff; padding:30px; border-radius:16px; text-align:center; max-width:320px; width:90%;">
-    <div style="font-size:50px; margin-bottom:15px;">🫂🔓</div>
-    <h3 style="font-size:18px; font-weight:bold; line-height:1.6;">لقد قمت بإلغاء قفل حسابك على Rat-Man47<br><br>مرحباً بعودتك لمجتمعنا.</h3>
-  </div>
-</div>
-
-<script>
-  // ====================================================
-  // 🛡️ منطق نظام قفل الحساب (Suspicious Login)
-  // ====================================================
-
-  // دالة للحصول على IP الجهاز (عبر API خارجي)
-  async function getUserIP() {
-    try {
-      const res = await fetch('https://api.ipify.org?format=json');
-      const data = await res.json();
-      return data.ip;
-    } catch(e) { return 'unknown_ip'; }
-  }
-
-  // دالة للحصول على بصمة الجهاز (نوع الجهاز + المتصفح)
-  function getDeviceFingerprint() {
-    return navigator.userAgent;
-  }
-
-  // دالة الفحص الرئيسية (تناديها بعد تسجيل الدخول بنجاح)
-  window.checkSuspiciousLogin = async function(userData) {
-    const currentIP = await getUserIP();
-    const currentDevice = getDeviceFingerprint();
-    
-    // جلب البصمة المحفوظة سابقاً
-    const savedIP = localStorage.getItem(`saved_ip_${userData.user}`);
-    const savedDevice = localStorage.getItem(`saved_device_${userData.user}`);
-
-    // إذا كانت أول مرة يدخل (ما في بصمة محفوظة)، نحفظها ونخليه يكمل
-    if (!savedIP || !savedDevice) {
-      localStorage.setItem(`saved_ip_${userData.user}`, currentIP);
-      localStorage.setItem(`saved_device_${userData.user}`, currentDevice);
-      return false; // لا يوجد اختراق
-    }
-
-    // إذا كان الـ IP أو الجهاز مختلف، نعتبره دخول غريب
-    if (savedIP !== currentIP || savedDevice !== currentDevice) {
-      // 1. قفل الحساب في واجهة المستخدم
-      document.getElementById('lock-username').innerText = userData.name || userData.user;
-      // (اختياري) لو عندك صورة حساب في قاعدة البيانات، حطها هنا
-      // document.getElementById('lock-user-avatar').src = userData.avatar_url; 
-      
-      document.getElementById('account-lock-screen').style.display = 'flex';
-      
-      // 2. (مهم) تقدر هنا تحدث قاعدة البيانات وتخلي is_locked = true
-      // await supabaseClient.from('users').update({ is_locked: true }).eq('id', userData.id);
-
-      return true; // تم القفل
-    }
-    return false; // لا يوجد اختراق
-  };
-</script>
-  // دالة فحص الحقول (عشان يتحول الزر للأخضر)
-  window.checkUnlockInputs = function() {
-    const pass = document.getElementById('unlock-pass').value.trim();
-    const user = document.getElementById('unlock-user').value.trim();
-    const pin = document.getElementById('unlock-pin').value.trim();
-    const btn = document.getElementById('unlock-submit-btn');
-
-    if (pass.length > 0 && user.length > 0 && pin.length > 0) {
-      btn.style.background = '#2ecc71'; // أخضر
-      btn.style.cursor = 'pointer';
-      btn.disabled = false;
-    } else {
-      btn.style.background = '#ccc'; // رمادي
-      btn.style.cursor = 'not-allowed';
-      btn.disabled = true;
-    }
-  };
-</script>
-  // دالة التحقق من البيانات (تشتغل لما يضغط زر تسجيل الدخول)
-window.verifyUnlockData = async function() {
 
 <!-- ==================================================== -->
 <!-- 💬 نظام التعليقات والردود والإشعارات للمجموعات -->
@@ -10120,7 +9999,8 @@ window.verifyUnlockData = async function() {
       }
 
       // حفظ التعليق
-      const { data: newComment, error } = await supabaseClient.from('group_comments').insert([{
+      const { data: newComment, error
+  } = await supabaseClient.from('group_comments').insert([{
         post_id: currentPostId,
         user_id: currentUser.id,
         username: currentUser.user,
@@ -10924,3 +10804,4 @@ window.saveNewUsername = async function() {
 </script>
 </body>
   </html>
+ 
