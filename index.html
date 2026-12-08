@@ -9956,58 +9956,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE app_state;
 </script>
   // دالة التحقق من البيانات (تشتغل لما يضغط زر تسجيل الدخول)
 window.verifyUnlockData = async function() {
-  const pass = document.getElementById('unlock-pass').value.trim();
-  const user = document.getElementById('unlock-user').value.trim();
-  const pin = document.getElementById('unlock-pin').value.trim();
-  
-  let isValid = false;
-  
-  // 1. الفحص في قاعدة البيانات المحلية (db.users)
-  if (typeof db !== 'undefined' && db.users) {
-    let foundUser = db.users.find(x => x.user === user && x.pass === pass && x.pin_code === pin);
-    if (foundUser) isValid = true;
-  }
-  
-  // 2. الفحص في Supabase (كاحتياط)
-  if (!isValid && typeof supabaseClient !== 'undefined') {
-      try {
-          const { data, error } = await supabaseClient.from('users').select('*').eq('user', user).single();
-          if (!error && data && data.pass === pass && data.pin_code === pin) {
-              isValid = true;
-          }
-      } catch(e) {}
-  }
 
-  if (isValid) {
-    // نجاح، ننفذ دالة فك القفل
-    unlockAccountSuccess(user);
-  } else {
-    alert('❌ البيانات المدخلة خاطئة! يرجى التأكد من اليوزر، الباسورد، والرمز الدخولي.');
-  }
-};  
-</script>
-  // دالة إتمام الفك
-  function unlockAccountSuccess(username) {
-    // 1. مسح البصمة القديمة وتحديثها بالجديدة عشان يتذكر الجهاز الجديد
-    getUserIP().then(ip => {
-      localStorage.setItem(`saved_ip_${username}`, ip);
-      localStorage.setItem(`saved_device_${username}`, getDeviceFingerprint());
-    });
-
-    // 2. إخفاء شاشة القفل
-    document.getElementById('account-lock-screen').style.display = 'none';
-    
-    // 3. إظهار رسالة النجاح (السوداء)
-  document.getElementById('unlock-success-modal').style.display = 'flex';
-    
-    // 4. إخفاء رسالة النجاح بعد 3 ثواني وإعادة تحميل التطبيق أو توجيهه
-    setTimeout(() => {
-      document.getElementById('unlock-success-modal').style.display = 'none';
-      // تقدر تسجله دخول هنا أو تسوي ريفريش
-      // window.location.reload(); 
-    }, 3500);
-  }
-</script>
 <!-- ==================================================== -->
 <!-- 💬 نظام التعليقات والردود والإشعارات للمجموعات -->
 <!-- ==================================================== -->
