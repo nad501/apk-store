@@ -1560,6 +1560,10 @@ function initUserSession(user) {
   
   document.getElementById('auth-page').classList.add('hidden');
   document.getElementById('app-page').classList.remove('hidden');
+ // 🆕 إخفاء شاشة القفل ومسح حالتها
+let lockScreen = document.getElementById('account-lock-screen');
+if (lockScreen) lockScreen.style.display = 'none';
+localStorage.removeItem('account_locked');
   loadProfileUI();
   updateSleepButtons();
   
