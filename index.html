@@ -1519,9 +1519,6 @@ function login() {
     if(user.isBanned) { alert('🚫 الحساب معطل نهائياً.'); return; }
     if(user.isDeactivated) { showDeactivatedScreen(); return; }
     if(user.isSuspended) { showSuspendedScreen(user); return; }
-// 🆕 فحص الدخول الغريب
-let isSuspicious = await window.checkSuspiciousLogin(user);
-if (isSuspicious) return; // إذا كان غريب، يوقف هنا وتطلع شاشة القفل
     localStorage.setItem('ratman_session', user.user);
     localStorage.setItem('ratman_current_user', JSON.stringify(user));
     trackUserIPandLocation(user);
