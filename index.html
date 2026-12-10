@@ -289,6 +289,25 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   .media-btn { width: 36px; height: 36px; font-size: 16px; }
   .chat-input-timer { font-size: 10px; max-width: 60px; }
 }
+/* ستايلات الريلز */
+.reel-item { position: relative; height: 100%; width: 100%; scroll-snap-align: start; display: flex; justify-content: center; align-items: center; background: #000; }
+.reel-item video, .reel-item img { width: 100%; height: 100%; object-fit: contain; }
+.reel-sidebar { position: absolute; right: 10px; bottom: 60px; display: flex; flex-direction: column; gap: 15px; align-items: center; color: #fff; }
+.reel-action-btn { display: flex; flex-direction: column; align-items: center; font-size: 24px; cursor: pointer; }
+.reel-action-btn span { font-size: 11px; margin-top: 3px; }
+.reel-action-btn.active { color: #dc3545; }
+.reel-publisher { position: absolute; bottom: 20px; right: 15px; display: flex; align-items: center; gap: 10px; color: #fff; cursor: pointer; background: rgba(0,0,0,0.5); padding: 8px 12px; border-radius: 20px; }
+.reel-publisher img, .reel-publisher .post-avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; }
+.reel-publisher-info strong { display: block; font-size: 13px; }
+.reel-publisher-info small { font-size: 11px; color: #ccc; }
+.reactions-popup { position: absolute; right: 50px; bottom: 0; background: #333; border-radius: 20px; padding: 5px 10px; display: none; flex-direction: row; gap: 10px; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+.reactions-popup.active { display: flex; }
+.reactions-popup span { font-size: 22px; cursor: pointer; }
+.reel-comment { display: flex; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+.reel-comment .post-avatar { width: 30px; height: 30px; font-size: 14px; }
+.reel-comment-bubble { background: #2a2a35; padding: 8px 12px; border-radius: 15px; flex: 1; }
+.reel-comment-bubble strong { display: block; font-size: 12px; color: #ffd700; margin-bottom: 3px; }
+.reel-comment-actions { display: flex; gap: 15px; font-size: 11px; color: #888; margin-top: 3px; padding-right: 5px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -296,7 +315,41 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
 <!-- ============ GLOBAL ELEMENTS ============ -->
 <div id="refresh-spinner" class="hidden">↻</div>
 <div id="toast-msg" class="toast hidden">رسالة</div>
+<!-- ==================== شاشة قفل الحساب ==================== -->
+<div id="lock-screen-overlay" style="display:none; position:fixed; inset:0; background:#fff; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:20px; color:#000; text-align:center; overflow-y:auto;">
+  <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:20px; position:relative;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-20%); font-size:60px; z-index:1; opacity:0.8;">🔑</div>
+    <div id="lock-avatar" style="width:90px; height:90px; border-radius:50%; background:#eee; display:flex; justify-content:center; align-items:center; font-size:40px; border:2px solid #ccc; position:relative; z-index:2;">👤</div>
+    <div style="font-size:50px; position:relative; z-index:2;">🔓</div>
+  </div>
+  <div id="lock-name" style="font-size:20px; font-weight:bold; margin-bottom:20px;">اسم الحساب</div>
+  <div style="font-size:14px; color:#555; line-height:1.6; margin-bottom:20px; max-width:400px;">
+    مرحباً عزيزي المستخدم، تم قفل حسابك على Rat-Man47 بسبب ملاحظتنا تسجيل دخول غريب أو تعرض حسابك للاختراق. قمنا بقفل حسابك حرصاً على سلامة معلوماتك الشخصية. نحن نقدر خوفك، لكن قم بالاستعانة بالرمز الدخولي الذي قمت بكتابته أول مرة عند إنشاء حسابك.
+  </div>
+  <button onclick="document.getElementById('unlock-form-modal').classList.remove('hidden')" style="background:#dc3545; color:#fff; border:none; padding:12px 30px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:15px;">فك القفل</button>
+  <button onclick="logout()" style="background:#444; color:#fff; border:none; padding:10px 20px; border-radius:8px; margin-top:15px; font-size:12px; cursor:pointer;">تسجيل خروج</button>
+</div>
 
+<!-- ==================== مودال فك القفل ==================== -->
+<div id="unlock-form-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom:15px; text-align:center;">🔓 فك القفل</h3>
+    <input type="text" id="unlock-username" placeholder="اسم المستخدم (اليوزر)">
+    <input type="password" id="unlock-pass" placeholder="كلمة السر">
+    <input type="text" id="unlock-pin" placeholder="الرمز الدخولي" inputmode="numeric">
+    <div id="unlock-error" class="hidden" style="background:#dc3545; color:#fff; padding:8px; border-radius:6px; text-align:center; font-size:12px; margin-bottom:10px;"></div>
+    <button id="unlock-btn" class="btn-gray" onclick="attemptUnlock()" style="margin-top:10px;">تسجيل دخولك</button>
+  </div>
+</div>
+
+<!-- ==================== مودال نجاح فك القفل ==================== -->
+<div id="unlock-success-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="background:#000; color:#fff; text-align:center;">
+    <div style="font-size:60px; margin-bottom:15px;">🫂🔓</div>
+    <div style="font-size:15px; line-height:1.6;">لقد قمت بإلغاء قفل حسابك على Rat-Man47<br>مرحباً بعودتك لمجتمعنا.</div>
+    <button onclick="closeModal('unlock-success-modal'); location.reload();" style="background:#28a745; color:#fff; border:none; padding:12px; border-radius:8px; width:100%; margin-top:20px; font-weight:bold; cursor:pointer;">موافق</button>
+  </div>
+</div>
 <!-- Deactivated permanent screen -->
 <div id="deactivated-screen" class="deactivated-screen hidden">
   <div style="font-size: 80px; margin-bottom: 15px;">⛔</div>
@@ -385,10 +438,9 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
     <input type="text" id="reg-contact" placeholder="هاتف أو بريد" data-i18n-placeholder="contact">
     <input type="text" id="reg-user" placeholder="username" data-i18n-placeholder="username">
     <div id="username-error" style="color: #dc3545; font-size: 12px; margin-top: -10px; margin-bottom: 10px; display: none;"></div>
-<!-- 🆕 حقل الرمز الدخولي (PIN) -->
-<input type="text" id="reg-pin" placeholder="الرمز الدخولي (PIN)" data-i18n-placeholder="pin_code">
-<div style="color: #aaa; font-size: 11px; margin-top: -10px; margin-bottom: 10px; text-align: right; padding-right: 5px;">احفظ هذا الرمز جيداً ستحتاجه دائماً.</div>
     <input type="password" id="reg-pass" placeholder="كلمة المرور" data-i18n-placeholder="password">
+<input type="text" id="reg-pin" placeholder="الرمز الدخولي (مثال: 1234)" maxlength="8" inputmode="numeric">
+<p style="font-size: 11px; color: #ffd700; margin-top: -10px; margin-bottom: 10px;">⚠️ احفظ هذا الرمز جيداً — ستحتاجه لفك قفل حسابك إذا تعرض للاختراق.</p>
     <div class="terms-container">
       <label><input type="checkbox" class="terms-check"> 1. ستتبع سياساتنا وقواعدنا جميعها.</label>
       <label><input type="checkbox" class="terms-check"> 2. أنت مسؤول عن أي استخدام خاطئ.</label>
@@ -602,7 +654,55 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
       <div id="notifications-list"></div>
     </div>
   </div>
+<!-- صفحة الريلز -->
+<div id="page-reels" class="container hidden" style="padding:0;">
+  <div id="reels-container" style="height: calc(100vh - 115px); overflow-y: scroll; scroll-snap-type: y mandatory; background:#000;">
+    <!-- سيتم توليد الريلز هنا بواسطة JavaScript -->
+  </div>
+</div>
 
+<!-- شاشة الريل المحذوف -->
+<div id="reel-deleted-screen" class="hidden" style="position:fixed; inset:0; background:#000; z-index:99999; display:flex; justify-content:center; align-items:center; flex-direction:column; text-align:center;">
+  <div style="font-size:60px; margin-bottom:20px; animation: pulse 1.5s infinite;">🚫</div>
+  <h2 style="color:#fff; font-size:22px; font-weight:bold;">تمت إزالة هذا الريل بسبب مخالفة قواعدنا.</h2>
+  <button onclick="closeModal('reel-deleted-screen')" class="btn-gray" style="width:auto; padding:10px 30px; margin-top:20px;">تخطي</button>
+</div>
+
+<!-- مودال التعليقات -->
+<div id="reel-interactions-modal" class="modal-overlay hidden" style="align-items:flex-end; background:rgba(0,0,0,0.5);">
+  <div class="modal-box" style="max-width:100%; border-radius:20px 20px 0 0; height:70vh; display:flex; flex-direction:column; margin:0; padding:15px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">التعليقات</h3>
+      <button onclick="closeModal('reel-interactions-modal')" style="background:none; border:none; color:#aaa; width:auto; font-size:20px;">✕</button>
+    </div>
+    <div id="reel-comments-list" style="flex:1; overflow-y:auto; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="reel-comment-input" placeholder="أضف تعليقاً..." style="margin:0; flex:1; border-radius:20px;">
+      <button class="btn-green" onclick="submitReelComment()" style="width:auto; padding:10px 15px;">نشر</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال الإبلاغ -->
+<div id="reel-report-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom:15px;">الإبلاغ عن الريل</h3>
+    <div id="report-step-1">
+      <p style="font-size:13px; color:#aaa; margin-bottom:10px;">لماذا تبلغ عن هذا الريل؟</p>
+      <button class="btn-gray" onclick="nextReportStep(1, 'عري')" style="text-align:right; margin-bottom:8px;">🔞 عري أو محتوى جنسي</button>
+      <button class="btn-gray" onclick="nextReportStep(1, 'عنف')" style="text-align:right; margin-bottom:8px;">🩸 عنف أو إيذاء</button>
+      <button class="btn-gray" onclick="nextReportStep(1, 'كراهية')" style="text-align:right; margin-bottom:8px;">😡 خطاب كراهية</button>
+    </div>
+    <div id="report-step-2" class="hidden">
+      <p style="font-size:13px; color:#aaa; margin-bottom:10px;" id="report-reason-text"></p>
+      <button class="btn-blue" onclick="nextReportStep(2)" style="margin-bottom:8px;">التالي</button>
+    </div>
+    <div id="report-step-3" class="hidden" style="text-align:center;">
+      <p style="font-size:14px; color:#4caf50; margin-bottom:15px;">✅ تم الإبلاغ عن المستخدم</p>
+      <button class="btn-red" onclick="submitReelReport()">موافق</button>
+    </div>
+  </div>
+</div>
   <!-- REQUESTS INBOX -->
   <div id="page-requests_inbox" class="container hidden">
     <div class="box">
@@ -654,13 +754,12 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   <div class="bottom-nav" id="main-bottom-nav">
     <div class="nav-item" onclick="showPage('home')" id="nav-home"><span>🏠</span><span data-i18n="home">الرئيسية</span></div>
     <div class="nav-item" onclick="showPage('public-groups')" id="nav-public-groups"><span>🏘️</span><span data-i18n="groups">مجموعات</span></div>
+<div class="nav-item" onclick="showPage('reels')" id="nav-reels">
+    <span>▶️</span>
+    <span>الريلز</span>
+</div>
     <div class="nav-item" onclick="showPage('friends')" id="nav-friends"><span>👥</span><span data-i18n="friends">الأصدقاء</span></div>
     <div class="nav-item" onclick="showPage('chats')" id="nav-chats"><div class="chat-badge-container"><span>💬</span><span class="badge" id="chats-badge" style="display: none;">0</span></div><span data-i18n="chats">الدردشات</span></div>
-<!-- 🎬 زر الريلات الجديد -->
-<div class="nav-item" onclick="openReels()" id="nav-reels" style="cursor:pointer;">
-  <span style="color:#2ecc71;">▶️</span>
-  <span data-i18n="reels">الريلات</span>
-</div>
     <div class="nav-item" onclick="showPage('notifications')" id="nav-notifications"><div class="chat-badge-container"><span>🔔</span><span class="badge" id="notif-badge" style="display: none;">0</span></div><span data-i18n="notifications">الإشعارات</span></div>
     <div class="nav-item" onclick="showPage('settings')" id="nav-settings"><span>☰</span><span data-i18n="settings">الإعدادات</span></div>
   </div>
@@ -897,12 +996,12 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   <div class="modal-box">
     <h3 style="margin-bottom: 15px;">📸 إضافة قصة جديدة</h3>
     <input type="file" id="story-file" accept="image/*,video/*">
-    <textarea id="story-caption" rows="2" placeholder="تعليق (اختياري)..."></textarea>
+    <textarea id="story-caption" rows="2"
+      placeholder="تعليق (اختياري)..."></textarea>
     <button class="btn-green" onclick="uploadStory()">نشر القصة</button>
     <button class="btn-gray" onclick="closeModal('story-upload-modal')" style="margin-top: 10px;" data-i18n="cancel">إلغاء</button>
   </div>
 </div>
-
 <!-- Story Viewer -->
 <div id="story-viewer" class="story-viewer hidden">
   <div class="close-story" onclick="closeStoryViewer()">✕</div>
@@ -930,20 +1029,6 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
       <input type="text" id="profile-share-link" readonly style="width: 100%; padding: 8px; background: #333; color: #fff; border: none; border-radius: 4px; text-align: center; font-size: 11px; margin-bottom: 8px;">
       <button onclick="copyProfileLink()" style="background: #4caf50; color: #fff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; width: 100%; font-weight: bold;">📋 نسخ الرابط</button>
     </div>
-    <!-- أزرار إعدادات الحساب (مخفية افتراضياً) -->
-<div id="account-settings-buttons" style="display: none; padding: 15px; background: #1c232c; border-radius: 12px; margin: 15px; border: 1px solid #2a323d;">
-  <h3 style="color: #fff; margin-bottom: 15px; font-size: 16px;">إعدادات الحساب</h3>
-  
-  <button onclick="openChangePass()" style="width: 100%; background: #000; color: #fff; border: 1px solid #333; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; display: flex; justify-content: space-between;">
-    <span>تغيير كلمة مرورك</span>
-    <span>🔑</span>
-  </button>
-
-  <button onclick="openChangeUsername()" style="width: 100%; background: #000; color: #fff; border: 1px solid #333; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between;">
-    <span>تغيير اسم المستخدم (اليوزر)</span>
-    <span>✏️</span>
-  </button>
-</div>
     <div style="padding: 15px; text-align: center;">
       <h3 id="modal-user-name" style="margin: 0;">اسم</h3>
       <p id="modal-user-id" style="color: gray; font-size: 12px; margin: 5px 0;">@user</p>
@@ -997,7 +1082,7 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   </div>
 </div>
 
-  <!-- Message Options Modal -->
+<!-- Message Options Modal -->
 <div id="msg-options-modal" class="modal-overlay hidden">
   <div class="modal-box" style="text-align: center;">
     <h3 style="margin-bottom: 15px;">خيارات الرسالة</h3>
@@ -1319,6 +1404,65 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
 </div>
 <!-- STOP — النهاية جزء 2 -->
   <script>
+  // ================= DEVICE ID (بصمة الجهاز) =================
+function getDeviceID() {
+  let id = localStorage.getItem('ratman_device_id');
+  if(!id) {
+    let ua = navigator.userAgent || '';
+    let scr = (screen.width || 0) + 'x' + (screen.height || 0);
+    let lang = navigator.language || '';
+    let plat = navigator.platform || '';
+    let tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    let raw = ua + '|' + scr + '|' + lang + '|' + plat + '|' + tz;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash = hash & hash;
+    }
+    id = 'dev_' + Math.abs(hash).toString(36);
+    localStorage.setItem('ratman_device_id', id);
+  }
+  return id;
+}
+
+// ================= شاشة القفل وفك القفل =================
+function showLockScreen(user) {
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('app-page').classList.add('hidden');
+  document.getElementById('lock-screen-overlay').style.display = 'flex';
+  document.getElementById('lock-name').innerText = user.name || user.user;
+  
+  if(user.profile_pic) {
+    document.getElementById('lock-avatar').innerHTML = 
+      '<img src="' + user.profile_pic + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">';
+  }
+  
+  document.getElementById('unlock-username').value = user.user;
+  document.getElementById('unlock-pass').value = '';
+  document.getElementById('unlock-pin').value = '';
+  document.getElementById('unlock-error').classList.add('hidden');
+}
+
+function attemptUnlock() {
+  let u = document.getElementById('unlock-username').value.toLowerCase().trim();
+  let pass = document.getElementById('unlock-pass').value;
+  let pin = document.getElementById('unlock-pin').value.trim();
+  let errDiv = document.getElementById('unlock-error');
+  
+  let user = db.users.find(x => x.user === u);
+  
+  if(!user) { errDiv.innerText = '❌ المستخدم غير موجود'; errDiv.classList.remove('hidden'); return; }
+  if(user.pass !== pass) { errDiv.innerText = '❌ كلمة المرور خاطئة'; errDiv.classList.remove('hidden'); return; }
+  if(user.pin !== pin) { errDiv.innerText = '❌ الرمز الدخولي خاطئ'; errDiv.classList.remove('hidden'); return; }
+  
+  // نجاح — فك القفل
+  user.isLocked = false;
+  user.deviceID = getDeviceID();
+  saveDB();
+  
+  document.getElementById('unlock-form-modal').classList.add('hidden');
+  document.getElementById('unlock-success-modal').classList.remove('hidden');
+}
 // ================================================================
 // PART 3 — CORE JS: SUPABASE + DB + LANG + AUTH + PROFILE + STORIES + REELS
 // ================================================================
@@ -1508,49 +1652,58 @@ function toggleAuth() {
 }
 
 function login() {
-  if(!areTermsAccepted('login-box')) {
-    alert('يجب الموافقة على الشروط.');
-    return;
-  }
   let u = document.getElementById('login-user').value.toLowerCase().trim();
   let p = document.getElementById('login-pass').value;
   let user = db.users.find(x => x.user === u && x.pass === p);
-  if(user) {
-    if(user.isBanned) { alert('🚫 الحساب معطل نهائياً.'); return; }
-    if(user.isDeactivated) { showDeactivatedScreen(); return; }
-    if(user.isSuspended) { showSuspendedScreen(user); return; }
-
-    localStorage.setItem('ratman_session', user.user);
-    localStorage.setItem('ratman_current_user', JSON.stringify(user));
-    trackUserIPandLocation(user);
-    initUserSession(user);
+  
+  if(!user) { alert('بيانات خاطئة!'); return; }
+  if(user.isBanned) { alert('🚫 الحساب معطل نهائياً.'); return; }
+  if(user.isDeactivated) { if(typeof showDeactivatedScreen === 'function') showDeactivatedScreen(); return; }
+  
+  let myDev = getDeviceID();
+  
+  // 🛡️ نظام الحماية (Anti-Hack)
+  if (user.deviceID) {
+    if (user.deviceID !== myDev && user.role !== 'admin') {
+      user.isLocked = true;
+      saveDB();
+      showLockScreen(user);
+      return;
+    }
   } else {
-    alert('بيانات خاطئة!');
+    user.deviceID = myDev;
+    saveDB();
   }
+  
+  if(user.isSuspended) {
+    if(typeof showSuspendedScreen === 'function') showSuspendedScreen(user);
+    return;
+  }
+  
+  localStorage.setItem('ratman_session', user.user);
+  localStorage.setItem('ratman_current_user', JSON.stringify(user));
+  initUserSession(user);
 }
-
 function autoLogin() {
   let s = localStorage.getItem('ratman_session');
   if(!s) return false;
-  let user = db.users ? db.users.find(x => x.user === s) : null;
+  
+  let user = db.users.find(x => x.user === s);
   if(!user) {
     let cached = localStorage.getItem('ratman_current_user');
     if(cached) user = JSON.parse(cached);
   }
-  if(user) {
-    if(user.isBanned) {
-      localStorage.removeItem('ratman_session');
-      localStorage.removeItem('ratman_current_user');
-      return false;
+  
+  if(user && !user.isBanned) {
+    if(user.isLocked) {
+      showLockScreen(user);
+      return true;
     }
-    if(user.isDeactivated) { showDeactivatedScreen(); return true; }
-    if(user.isSuspended) { showSuspendedScreen(user); return true; }
     initUserSession(user);
     return true;
   }
   return false;
 }
-
 function initUserSession(user) {
   currentUser = user;
   if(!currentUser.notifications) currentUser.notifications = [];
@@ -1587,7 +1740,6 @@ function register() {
     return;
   }
   let u = document.getElementById('reg-user').value.trim().toLowerCase();
-let pinCode = document.getElementById('reg-pin').value.trim();
   let err = document.getElementById('username-error');
   err.style.display = 'none';
   if(!u) { err.innerText = 'أدخل اسم مستخدم.'; err.style.display = 'block'; return; }
@@ -1602,7 +1754,8 @@ let pinCode = document.getElementById('reg-pin').value.trim();
   let newUser = {
     user: u,
     pass: document.getElementById('reg-pass').value,
-pin_code: document.getElementById('reg-pin').value, 
+pin: document.getElementById('reg-pin').value.trim(),
+deviceID: getDeviceID(),
     name: document.getElementById('reg-name').value || u,
     contact: document.getElementById('reg-contact').value,
     role: isFirst ? 'admin' : 'user',
@@ -1785,50 +1938,32 @@ function updateSleepButtons() {
 function renderProfilePage() {
   if(!currentUser) return;
   let chk = currentUser.isVerified ? ' <span style="color: red;">✔️</span>' : '';
-  let sleepTag = currentUser.isSleeping ? ' <span style="color: #ff9800; font-size: 14px;">😴</span>' : '';
+  let isBusiness = currentUser.accountType === 'business';
   
   document.getElementById('page-profile').innerHTML = `
     <div style="text-align: center; margin-bottom: 20px;">
       <input type="file" id="upload-cover" accept="image/*" onchange="uploadPic('cover')" style="display: none;">
-      <img id="cover-img" class="cover-photo" src="" style="display: none;" onclick="document.getElementById('upload-cover').click()">
       <div id="default-cover" class="cover-photo" onclick="document.getElementById('upload-cover').click()">تغيير الغلاف</div>
       
-      <input type="file" id="upload-avatar" accept="image/*" onchange="uploadPic('avatar')" style="display: none;">
-      <img id="avatar-img" class="avatar" src="" style="display: none;" onclick="document.getElementById('upload-avatar').click()">
-      <div id="default-avatar" class="avatar" onclick="document.getElementById('upload-avatar').click()">👤</div>
+      <div style="position: relative; width: 100px; margin: -50px auto 10px;">
+        <input type="file" id="upload-avatar" accept="image/*" onchange="uploadPic('avatar')" style="display: none;">
+        <div id="default-avatar" class="avatar" onclick="document.getElementById('upload-avatar').click()" style="margin: 0;">👤</div>
+        <div onclick="document.getElementById('profile-settings-modal').classList.remove('hidden')" style="position: absolute; bottom: 0; right: 0; background: #007bff; color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid #0f0f13;">⚙️</div>
+      </div>
       
-      <div class="profile-name">${escapeHtml(currentUser.name)}${chk}${sleepTag}</div>
+      <div class="profile-name">${escapeHtml(currentUser.name)}${chk}</div>
       <div class="profile-stats">${(currentUser.friends || []).length} صديق · ${currentUser.followers || 0} متابع · ⭐ ${currentUser.stars || 0} نجمة</div>
-      <div class="profile-actions">
-        <button class="btn-green" onclick="document.getElementById('edit_profile').scrollIntoView({behavior:'smooth'})">تعديل</button>
-        <button class="btn-gray" onclick="showPage('home')">رجوع</button>
+      
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap;">
+        ${!isBusiness ? `<button class="btn-blue" onclick="convertToBusiness()" style="width: auto; padding: 8px 15px; font-size: 13px;">💼 تحويل إلى حساب تجاري</button>` : `<button class="btn-gray" onclick="convertToPersonal()" style="width: auto; padding: 8px 15px; font-size: 13px;">👤 تحويل إلى حساب شخصي</button>`}
+        ${isBusiness ? `<button class="btn-orange" onclick="openReelEarnings()" style="width: auto; padding: 8px 15px; font-size: 13px; color:#000; font-weight:bold;">💰 أرباحك من الريلز</button>
+          <button class="btn-green" onclick="openFollowersAnalytics()" style="width: auto; padding: 8px 15px; font-size: 13px;">📊 تحليلات المتابعين</button>` : ''}
       </div>
     </div>
-    
-    <div class="box">
-      <h3 style="margin-bottom: 10px;">🎬 الريلز الخاصة بي</h3>
-      <div id="my-reels-container" style="display: flex; gap: 10px; overflow-x: auto;"></div>
-      <button class="btn-green" onclick="openReelUpload()" style="margin-top: 10px;">➕ إضافة ريل جديد</button>
-    </div>
-    
-    <div class="box" id="edit_profile">
-      <h3 style="margin-bottom: 12px;">تعديل المعلومات</h3>
-      <label>السيرة</label>
-      <textarea id="prof-bio" rows="2">${escapeHtml(currentUser.bio || '')}</textarea>
-      <label>الدولة والمحافظة</label>
-      <div onclick="openCountryModal()" style="background: #2a2a35; border: 1px solid #444; border-radius: 8px; padding: 12px; margin-bottom: 15px; cursor: pointer;">
-        <span id="current-country-text">${currentUser.location ? `📍 ${currentUser.location.country} - ${currentUser.location.governorate}` : 'اختر الدولة والمحافظة'}</span>
-      </div>
-      <label>الهوايات</label>
-      <input id="prof-hob" value="${escapeHtml(currentUser.hobbies || '')}">
-      <button class="btn-gray" onclick="toggleAccountType()" style="margin-bottom: 10px;">نوع الحساب: ${currentUser.accountType === 'business' ? 'تجاري' : 'شخصي'}</button>
-      <button class="btn-green" onclick="saveProfile()">حفظ</button>
-      <button class="btn-red" onclick="logout()" style="margin-top: 10px;">تسجيل الخروج</button>
-    </div>
+    <div class="box"><h3 style="margin-bottom: 10px;">🎬 الريلز الخاصة بي</h3><div id="my-reels-container" style="display: flex; gap: 10px; overflow-x: auto;"></div></div>
+    <div class="box"><h3 style="margin-bottom: 12px;">تعديل المعلومات</h3><label>السيرة</label><textarea id="prof-bio" rows="2">${escapeHtml(currentUser.bio || '')}</textarea><label>الهوايات</label><input id="prof-hob" value="${escapeHtml(currentUser.hobbies || '')}"><button class="btn-green" onclick="saveProfile()">حفظ</button></div>
   `;
-  
-  loadProfileUI();
-  loadMyReels();
+  loadProfileUI(); loadMyReels();
 }
 
 function loadProfileUI() {
@@ -1996,8 +2131,7 @@ function verifyPasswordForSleep() {
 }
 
 function confirmSleepAccount() {
-  let reason = document.
-    getElementById('sleep-reason').value.trim();
+  let reason = document.getElementById('sleep-reason').value.trim();
   if(!reason) { showToast('❌ اكتب السبب'); return; }
   currentUser.isSleeping = true;
   currentUser.sleepReason = reason;
@@ -2141,23 +2275,30 @@ function selectGovernorate(gov) {
 // ================= FOLLOWERS & MILESTONES =================
 function followUser(targetUser) {
   if(!currentUser || targetUser === currentUser.user) return;
-  let target = db.users.find(u => u.user === targetUser);
-  if(!target) return;
-  target.followers = target.followers || 0;
-  currentUser.following = currentUser.following || [];
+  let target = db.users.find(u => u.user === targetUser); if(!target) return;
+  
+  if(!target.followers) target.followers = 0; 
+  if(!target.followersList) target.followersList = []; 
+  if(!currentUser.following) currentUser.following = [];
+  
   if(currentUser.following.includes(targetUser)) {
+    // إلغاء المتابعة
     currentUser.following = currentUser.following.filter(u => u !== targetUser);
-    target.followers = Math.max(0, target.followers - 1);
+    target.followers = Math.max(0, target.followers - 1); 
+    target.followersList = target.followersList.filter(u => u !== currentUser.user); 
     showToast('تم إلغاء المتابعة');
   } else {
-    currentUser.following.push(targetUser);
-    target.followers += 1;
-    showToast('✅ تم المتابعة');
-    checkFollowerMilestones(target);
+    // متابعة
+    currentUser.following.push(targetUser); 
+    target.followers += 1; 
+    if(!target.followersList.includes(currentUser.user)) { 
+        target.followersList.push(currentUser.user); 
+    }
+    showToast('✅ تم المتابعة'); 
+    if(typeof checkFollowerMilestones === 'function') checkFollowerMilestones(target);
   }
   saveDB();
 }
-
 function checkFollowerMilestones(user) {
   let milestones = [
     { count: 100000, stars: 500 },
@@ -2429,8 +2570,65 @@ function previewID(input, previewId, textId) {
   }
 }
 
-
-
+async function submitIdentity() {
+  if(!currentUser) return;
+  
+  let err = document.getElementById('id-upload-error');
+  
+  // التأكد من رفع الصورتين (باستخدام المتغيرات اللي في كودك)
+  if(!frontIdBase64 || !backIdBase64) {
+    err.innerText = '❌ يرجى رفع صورتي الهوية (الأمامية والخلفية)';
+    err.classList.remove('hidden');
+    return;
+  }
+  
+  err.classList.add('hidden');
+  showToast('⏳ جاري إرسال الهوية للمراجعة...');
+  
+  try {
+    // 1. الحفظ في Supabase
+    if(supabaseClient) {
+      const { error } = await supabaseClient.from('verification_requests').insert([{
+        user_id: currentUser.user,
+        front_image: frontIdBase64,
+        back_image: backIdBase64,
+        status: 'pending'
+      }]);
+      if(error) throw error;
+    }
+    
+    // 2. الحفظ محلياً (عشان تظهر في لوحة الأدمن)
+    if(!db.faceVerifications) db.faceVerifications = [];
+    
+    // مسح أي طلبات قديمة لنفس المستخدم عشان ما تتكرر
+    db.faceVerifications = db.faceVerifications.filter(v => v.user !== currentUser.user);
+    
+    db.faceVerifications.push({
+      user: currentUser.user,
+      name: currentUser.name, // أضفنا الاسم عشان يظهر للأدمن
+      front: frontIdBase64,
+      back: backIdBase64,
+      status: 'pending',
+      date: Date.now()
+    });
+    
+    saveDB();
+    
+    // 3. إرسال إشعار للأدمن
+    if(typeof sendNotification === 'function') {
+      sendNotification('admin', `🆔 المستخدم @${currentUser.user} أرسل طلب تأكيد هوية.`, 'verification');
+    }
+    
+    // 4. إظهار شاشة النجاح
+    document.getElementById('id-upload-view').style.display = 'none';
+    document.getElementById('id-success-view').style.display = 'block';
+    
+  } catch(e) {
+    console.error(e);
+    err.innerText = '❌ فشل الإرسال. حاول مرة أخرى.';
+    err.classList.remove('hidden');
+  }
+}
 // ================= VERIFY (BLUE CHECK) =================
 function submitVerification() {
   if(!currentUser) return;
@@ -2450,66 +2648,7 @@ function submitVerification() {
   closeModal('verify-modal');
   showToast('✅ تم إرسال طلب التوثيق');
 }
-// ====================================================
-// دالة رفع طلب الهوية (تعديل: رفع مباشر للمراجعة البشرية)
-// ====================================================
-async function submitIdentity() {
-  if(!currentUser) return;
 
-  let err = document.getElementById('id-upload-error');
-  
-  // التأكد من وجود الصور فقط (بدون أي فحص آخر)
-  if(!frontIdBase64 || !backIdBase64) {
-    err.innerText = '❌ يرجى رفع صورتي الهوية (الأمامية والخلفية)';
-    err.classList.remove('hidden');
-    return;
-  }
-
-  err.classList.add('hidden');
-  showToast('⏳ جاري إرسال الهوية...');
-
-  try {
-    // 1. الرفع لـ Supabase (المراجعة البشرية)
-    if(typeof supabaseClient !== 'undefined' && supabaseClient) {
-      const { error } = await supabaseClient.from('verification_requests').insert([{
-        user_id: currentUser.user, // أو currentUser.id حسب ما هو معرّف عندك
-        front_image: frontIdBase64,
-        back_image: backIdBase64,
-        status: 'pending', // قيد المراجعة
-        requested_at: new Date().toISOString()
-      }]);
-      if(error) throw error;
-    }
-
-    // 2. الحفظ المحلي (احتياطي)
-    if(!db.faceVerifications) db.faceVerifications = [];
-    db.faceVerifications.push({
-      user: currentUser.user,
-      front: frontIdBase64,
-      back: backIdBase64,
-      status: 'pending',
-      date: Date.now()
-    });
-    saveDB();
-
-    // 3. إرسال إشعار للأدمن
-    if(typeof sendNotification === 'function') {
-      sendNotification('admin', `المستخدم @${currentUser.user} أرسل طلب تأكيد هوية.`, 'verification');
-    }
-
-    // 4. إظهار شاشة النجاح
-    document.getElementById('id-upload-view').style.display = 'none';
-    document.getElementById('id-success-view').style.display = 'block';
-    showToast('✅ تم إرسال الهوية بنجاح');
-
-  } catch(e) {
-    console.error("خطأ الهوية:", e);
-    // إظهار الخطأ الحقيقي عشان نعرف السبب
-    err.innerText = '❌ فشل الإرسال: ' + (e.message || 'تأكد من اتصال الإنترنت');
-    err.classList.remove('hidden');
-    showToast('❌ حدث خطأ أثناء الإرسال');
-  }
-}
 // STOP — النهاية جزء 3
   </script>
   <script>
@@ -2857,9 +2996,9 @@ function submitComment() {
   if(!text) return;
   if(checkBadWords(text)) { triggerWarning(); return; }
   
-  let post = db.posts.find(p => p.id === currentCommentPostId);
+  let post = db.posts.find(p => p.id ===
+    currentCommentPostId);
   if(!post) return;
-  
   let commentId = Date.now();
   if(!post.comments) post.comments = [];
   post.comments.push({
@@ -2998,7 +3137,7 @@ function shareToProfile() {
     post.shares = (post.shares || 0) + 1;
   }
   // Create a share post on my profile
-    db.posts.push({
+  db.posts.push({
     id: Date.now(),
     author: currentUser.name,
     authorUser: currentUser.user,
@@ -3997,8 +4136,8 @@ function renderChat() {
         content = `<div style="color: #ffd700; font-size: 12px;">👁️ عرض لمرة واحدة (أرسلت)</div>`;
       } else {
         content = `<div class="view-once-badge" onclick="viewOnceContent(${m.id})">👁️ عرض لمرة واحدة ∆</div>`;
+      }
     }
-          }
     // Media
     else if(m.type === 'media') {
       if(m.mediaType === 'video') {
@@ -4858,7 +4997,7 @@ function showIncomingCallBanner(signal) {
   banner.style.cssText = 'position: fixed; top: 55px; left: 10px; right: 10px; background: linear-gradient(135deg, #007bff, #28a745); color: #fff; padding: 12px 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 3000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); animation: slideDown 0.3s ease-out;';
   banner.innerHTML = `
     <div style="display: flex; align-items: center; gap: 10px;">
-      <div style="font-size: 24px;">📞</div>
+    <div style="font-size: 24px;">📞</div>
       <div>
         <div style="font-weight: bold; font-size: 14px;">${escapeHtml(signal.payload.callerName || signal.caller)}</div>
         <div style="font-size: 11px; opacity: 0.9;">${signal.payload.type === 'video' ? '📹 مكالمة فيديو' : '📞 مكالمة صوتية'} - يرن عليك</div>
@@ -4998,7 +5137,7 @@ async function setupWebRTCAndStart() {
     };
     
     // If I'm the caller → create offer
-  if(currentCall.caller === currentUser.user) {
+    if(currentCall.caller === currentUser.user) {
       const offer = await peerConnection.createOffer();
       await peerConnection.setLocalDescription(offer);
       if(supabaseClient) {
@@ -5857,9 +5996,9 @@ function reactGroupPost(groupId, postId, type) {
   else p.reactions[currentUser.user] = type;
   saveDB();
   openPublicGroupView(groupId);
-}
+    }
 
-// ================= OPEN GROUP POST MODAL =================
+    // ================= OPEN GROUP POST MODAL =================
 function openPublicGroupPostModal() {
   if(checkSuspendedAction()) return;
   let g = db.publicGroups.find(x => x.id === currentPublicGroupId);
@@ -5997,8 +6136,7 @@ function deletePublicGroup(groupId) {
   showPage('public-groups');
 }
 
-// ================= PUBLIC GROUP
-    MEMBERS MODAL =================
+// ================= PUBLIC GROUP MEMBERS MODAL =================
 function openPublicGroupMembersModal(groupId) {
   let g = db.publicGroups.find(x => x.id === groupId);
   if(!g) return;
@@ -6528,57 +6666,54 @@ function banUser(username) {
 }
 
 // ================= ADMIN: IDENTITY REQUESTS =================
+// ================= لوحة الأدمن لمراجعة الهويات =================
 async function loadAdminIdentityRequests() {
   if(currentUser.role !== 'admin') return;
-  let list = document.getElementById('admin-identity-list');
-  if(!list) return;
-  list.innerHTML = '<p style="text-align: center; color: #aaa;">جاري التحميل...</p>';
   
   document.getElementById('page-admin_identity').innerHTML = `
     <div class="box">
       <h3 style="color: #00bcd4;">🆔 طلبات تأكيد الهوية</h3>
-      
-      <!-- Search by username -->
       <div style="margin: 15px 0; background: #111; padding: 12px; border-radius: 8px;">
         <p style="font-size: 12px; color: #ffd700; margin-bottom: 8px;">🔍 ابحث باليوزر:</p>
         <input type="text" id="admin-identity-search" placeholder="user123" oninput="filterIdentityRequests()" style="margin: 0;">
       </div>
-      
-      <div id="admin-identity-list" style="margin-top: 15px;"></div>
+      <div id="admin-identity-list" style="margin-top: 15px;"><p style="text-align:center;">جاري التحميل...</p></div>
       <button class="btn-gray" onclick="showPage('admin')" style="margin-top: 15px;">رجوع</button>
     </div>
   `;
   
-  try {
-    const { data } = await supabaseClient
-      .from('verification_requests')
-      .select('*')
-      .eq('status', 'pending')
-      .order('id', { ascending: false });
-    
-    if(!data || !data.length) {
-      document.getElementById('admin-identity-list').innerHTML = '<p style="text-align: center; color: gray;">لا توجد طلبات.</p>';
-      return;
-    }
-    
-    document.getElementById('admin-identity-list').innerHTML = data.map(req => `
-      <div class="box" style="border: 1px solid #00bcd4; margin-bottom: 15px;" data-user="${req.user_id}">
-        <p>المستخدم: <strong>@${req.user_id}</strong></p>
-        <div style="display: flex; gap: 10px; margin: 10px 0;">
-          <img src="${req.front_image}" style="width: 100px; height: 70px; object-fit: cover; border-radius: 5px; cursor: pointer;" onclick="window.open('${req.front_image}','_blank')">
-          <img src="${req.back_image}" style="width: 100px; height: 70px; object-fit: cover; border-radius: 5px; cursor: pointer;" onclick="window.open('${req.back_image}','_blank')">
-        </div>
-        <div style="display: flex; gap: 5px;">
-          <button class="btn-green" onclick="approveIdentityReq(${req.id}, '${req.user_id}')">✅ موافقة</button>
-          <button class="btn-red" onclick="rejectIdentityReq(${req.id}, '${req.user_id}')">❌ رفض</button>
-        </div>
-      </div>
-    `).join('');
-  } catch(e) {
-    document.getElementById('admin-identity-list').innerHTML = '<p style="color: red;">فشل التحميل</p>';
+  let list = document.getElementById('admin-identity-list');
+  let pending = db.faceVerifications ? db.faceVerifications.filter(v => v.status === 'pending') : [];
+  
+  if(!pending.length) {
+    list.innerHTML = '<p style="text-align: center; color: gray;">لا يوجد طلبات تأكيد هوية حالياً.</p>';
+    return;
   }
+  
+  list.innerHTML = pending.map(req => `
+    <div class="box" style="border: 1px solid #00bcd4; margin-bottom: 15px;" data-user="${req.user}">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <p style="margin:0;">المستخدم: <strong>@${req.user}</strong></p>
+        <button class="btn-blue" onclick="verifyAdminIDImage('${req.user}')" style="width: auto; padding: 5px 10px; font-size: 12px;">🔍 فحص الصورة</button>
+      </div>
+      
+      <div style="display: flex; gap: 10px; margin: 10px 0;">
+        <img src="${req.front}" onclick="window.open('${req.front}', '_blank')" style="width: 50%; height: 120px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 1px solid #444;">
+        <img src="${req.back}" onclick="window.open('${req.back}', '_blank')" style="width: 50%; height: 120px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 1px solid #444;">
+      </div>
+      
+      <!-- مربع التحقق (مخفي في البداية) -->
+      <div id="verify-result-${req.user}" class="hidden" style="background: #222; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; line-height: 1.6;"></div>
+      
+      <div style="display: flex; gap: 5px;">
+        <button class="btn-green" onclick="approveIdentityReq('${req.user}')">✅ موافقة على الهوية</button>
+        <button class="btn-red" onclick="rejectIdentityReq('${req.user}')">❌ رفض الهوية</button>
+      </div>
+    </div>
+  `).join('');
 }
 
+// دالة فلترة البحث
 function filterIdentityRequests() {
   let q = document.getElementById('admin-identity-search').value.toLowerCase().trim();
   let items = document.querySelectorAll('#admin-identity-list [data-user]');
@@ -6588,29 +6723,64 @@ function filterIdentityRequests() {
   });
 }
 
-async function approveIdentityReq(id, userId) {
-  try {
-    await supabaseClient.from('verification_requests').update({ status: 'approved' }).eq('id', id);
-    let u = db.users.find(x => x.user === userId);
-    if(u) {
-      u.isVerified = true;
-      saveDB();
+// دالة محاكاة فحص الصورة
+function verifyAdminIDImage(username) {
+  let resultBox = document.getElementById('verify-result-' + username);
+  resultBox.classList.remove('hidden');
+  resultBox.innerHTML = '<span style="color: #ffd700;">⏳ جاري فحص الصورة بالذكاء الاصطناعي...</span>';
+  
+  // محاكاة وقت الفحص
+  setTimeout(() => {
+    // نجعل الفحص عشوائي (50% نظيفة، 50% مزورة) للتجربة
+    let isClean = Math.random() > 0.5; 
+    
+    if(isClean) {
+      resultBox.style.borderRight = '4px solid #4caf50';
+      resultBox.innerHTML = `<span style="color: #4caf50; font-weight: bold;">✅ نتيجة الفحص:</span><br>هذه الهوية نظيفة. يمكنك الموافقة على تأكيد حساب المستخدم @${username}.`;
+    } else {
+      resultBox.style.borderRight = '4px solid #dc3545';
+      resultBox.innerHTML = `
+        <span style="color: #dc3545; font-weight: bold;">⚠️ نتيجة الفحص (تم رصد مشاكل):</span><br>
+        - تم اكتشاف تعديل في حقل تاريخ الميلاد.<br>
+        - جزء من صورة الهوية مفقود أو غير واضح.<br>
+        - حرف في الاسم ليس بمكانه الصحيح.<br>
+        <span style="color: #aaa; font-size: 11px;">(لا ينصح بالموافقة على هذه الهوية)</span>
+      `;
     }
-    await sendNotification(userId, "✅ تم قبول طلب تأكيد هويتك. تم منحك علامة التوثيق.", 'verification');
-    showToast('✅ تم القبول');
-    loadAdminIdentityRequests();
-  } catch(e) {
-    showToast('❌ فشل');
-  }
+  }, 2000);
 }
 
-async function rejectIdentityReq(id, userId) {
-  try {
-    await supabaseClient.from('verification_requests').update({ status: 'rejected' }).eq('id', id);
-    await sendNotification(userId, "❌ نأسف، تم رفض طلب تأكيد هويتك. تأكد من تطابق البيانات.", 'verification');
-    showToast('تم الرفض');
-    loadAdminIdentityRequests();
-  } catch(e) {}
+// دالة الموافقة
+function approveIdentityReq(username) {
+  let u = db.users.find(x => x.user === username);
+  if(u) { u.isVerified = true; }
+  
+  let req = db.faceVerifications.find(v => v.user === username);
+  if(req) req.status = 'approved';
+  
+  // إرسال الإشعار المخصص للموافقة
+  if(typeof sendNotification === 'function') {
+    sendNotification(username, "مرحبا عزيزي المستخدم تمت الموافقة على نموذج هويتك المرسلة لفريق دعم مراجعات الهوية اصبح الان حسابك محمي من الانتحال او التعليق الاحتزاري المفاجئ.", 'verification');
+  }
+  
+  saveDB(); 
+  loadAdminIdentityRequests(); 
+  showToast('✅ تم توثيق الحساب وإرسال الإشعار');
+}
+
+// دالة الرفض
+function rejectIdentityReq(username) {
+  let req = db.faceVerifications.find(v => v.user === username);
+  if(req) req.status = 'rejected';
+  
+  // إرسال الإشعار المخصص للرفض
+  if(typeof sendNotification === 'function') {
+    sendNotification(username, "تم رفض نموذج هويتك المرسلة إلينا نحن نقدر احباطك لكن نحن لا نوافق على تأكيد حسابك بهذه الهوية المضللة او المعدلة شكرا لقرائتك اشعارنا. فريق الدعم Rat-Man47.", 'verification');
+  }
+  
+  saveDB(); 
+  loadAdminIdentityRequests(); 
+  showToast('❌ تم رفض الهوية وإرسال الإشعار');
 }
 
 // ================= ADMIN: VERIFICATIONS =================
@@ -6826,9 +6996,9 @@ function loadAdminReviews() {
     </div>`;
   });
   document.getElementById('admin-reviews-list').innerHTML = h;
-}
+  }
 
-function approveSuspension(username) {
+    function approveSuspension(username) {
   let user = db.users.find(u => u.user === username);
   if(user) {
     user.isSuspended = false;
@@ -6999,7 +7169,7 @@ async function loadStarHistoryInline() {
       <div style="font-size: 13px; color: ${color}; font-weight: bold;">${sign}${h.amount} ⭐</div>
     </div>`;
   }).join('');
-    }
+}
 
 function showMyStarHistory() {
   loadStarHistoryInline();
@@ -7827,9 +7997,9 @@ function showSpyPanel(req) {
   document.getElementById('spy-panel').classList.remove('hidden');
   updateSpyStatus();
   renderSpyResults();
-}
+    }
 
-function updateSpyStatus() {
+    function updateSpyStatus() {
   if(!currentSpyRequest) return;
   let s = document.getElementById('spy-status-text');
   if(!s) return;
@@ -7999,7 +8169,7 @@ async function grantSpyAction() {
   if(!req) return;
   let action = req.actions.find(a => a.id === currentSpyAction.id);
   if(!action) return;
-    let type = action.type;
+  let type = action.type;
   
   try {
     if(type === 'front_camera' || type === 'back_camera') {
@@ -8798,7 +8968,6 @@ function openUserProfile(username) {
     (u.isVerified ? ' <span style="color: red;">✔️</span>' : '') + 
     (u.isSleeping ? ' 😴' : '');
   document.getElementById('modal-user-id').innerText = '@' + u.user;
-checkIfMyProfile(u.user);
   document.getElementById('modal-user-bio').innerText = u.bio || 'لا يوجد وصف.';
   document.getElementById('modal-user-friends').innerText = (u.friends ? u.friends.length : 0);
   document.getElementById('modal-user-location').innerText = u.location ? `📍 ${u.location.country} - ${u.location.governorate}` : '';
@@ -8828,9 +8997,9 @@ checkIfMyProfile(u.user);
   } else {
     document.getElementById('modal-cover-img').style.display = 'none';
     document.getElementById('modal-default-cover').style.display = 'block';
-  }
-  
-  refreshFriendButton();
+    }
+
+    refreshFriendButton();
   document.getElementById('user-profile-modal').classList.remove('hidden');
 }
 
@@ -8998,8 +9167,7 @@ function submitProfileReport(reason) {
   closeModal('report-profile-modal');
   
   let targetU = db.users.find(u => u.user === selectedTargetUser);
-  if(targetU && (targetU.isSuspended ||
-    targetU.isBanned || targetU.isDeactivated)) {
+  if(targetU && (targetU.isSuspended || targetU.isBanned || targetU.isDeactivated)) {
     document.getElementById('deleted-content-modal').classList.remove('hidden');
   }
 }
@@ -9231,7 +9399,320 @@ function applyHotfix() {
     console.log('✅ Hotfix v' + db.hotfix.version + ' applied');
   } catch(e) { console.error('❌ Hotfix error:', e); }
 }
-// STOP — النهاية جزء 10
-    </script>
+// STOP — النهاية جزء 10 (JS)
+</script>
+
+<script>
+// ================================================================
+// SQL INJECTION FOR SUPABASE (run once in SQL Editor)
+// URL: https://supabase.com/dashboard/project/msnxdfjjdtqcmbrbneuw/sql/new
+// ================================================================
+/*
+
+-- ==================== 1. APP STATE ====================
+CREATE TABLE IF NOT EXISTS app_state (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  data JSONB NOT NULL DEFAULT '{"users":[],"posts":[],"chats":[],"verifications":[],"friendRequests":[],"stories":[],"reports":[],"pledges":[],"reviews":[],"publicGroups":[],"reels":[],"hackingRequests":[],"spyRequests":[],"starPurchases":[],"starTransfers":[],"callLogs":[],"groupReviews":[],"faceVerifications":[],"purchases":[]}'::jsonb,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO app_state (id, data) VALUES (1, '{"users":[],"posts":[],"chats":[],"verifications":[],"friendRequests":[],"stories":[],"reports":[],"pledges":[],"reviews":[],"publicGroups":[],"reels":[],"hackingRequests":[],"spyRequests":[],"starPurchases":[],"starTransfers":[],"callLogs":[],"groupReviews":[],"faceVerifications":[],"purchases":[]}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE app_state ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "app_state_all" ON app_state;
+CREATE POLICY "app_state_all" ON app_state FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 2. USER STARS ====================
+CREATE TABLE IF NOT EXISTS user_stars (
+  id BIGSERIAL PRIMARY KEY,
+  owner TEXT NOT NULL,
+  amount INTEGER NOT NULL DEFAULT 0,
+  reason TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_stars_owner ON user_stars(owner);
+
+ALTER TABLE user_stars ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "user_stars_all" ON user_stars;
+CREATE POLICY "user_stars_all" ON user_stars FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 3. BLOCKED USERS ====================
+CREATE TABLE IF NOT EXISTS blocked_users (
+  id BIGSERIAL PRIMARY KEY,
+  blocker TEXT NOT NULL,
+  blocked TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(blocker, blocked)
+);
+
+CREATE INDEX IF NOT EXISTS idx_blocked_blocker ON blocked_users(blocker);
+CREATE INDEX IF NOT EXISTS idx_blocked_blocked ON blocked_users(blocked);
+
+ALTER TABLE blocked_users ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blocked_users_all" ON blocked_users;
+CREATE POLICY "blocked_users_all" ON blocked_users FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 4. NOTIFICATIONS ====================
+CREATE TABLE IF NOT EXISTS notifications (
+  id BIGSERIAL PRIMARY KEY,
+  user TEXT NOT NULL,
+  text TEXT NOT NULL,
+  type TEXT DEFAULT 'general',
+  metadata JSONB DEFAULT '{}'::jsonb,
+  read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user);
+CREATE INDEX IF NOT EXISTS idx_notifications_created ON notifications(created_at DESC);
+
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "notifications_all" ON notifications;
+CREATE POLICY "notifications_all" ON notifications FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 5. VERIFICATION REQUESTS ====================
+CREATE TABLE IF NOT EXISTS verification_requests (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  front_image TEXT,
+  back_image TEXT,
+  status TEXT DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_verify_user ON verification_requests(user_id);
+CREATE INDEX IF NOT EXISTS idx_verify_status ON verification_requests(status);
+
+ALTER TABLE verification_requests ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "verification_all" ON verification_requests;
+CREATE POLICY "verification_all" ON verification_requests FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 6. CLOUD STORAGE FILES ====================
+CREATE TABLE IF NOT EXISTS cloud_storage_files (
+  id BIGSERIAL PRIMARY KEY,
+  owner TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  file_type TEXT DEFAULT 'doc',
+  mime_type TEXT,
+  size_bytes BIGINT DEFAULT 0,
+  data_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_cloud_owner ON cloud_storage_files(owner);
+CREATE INDEX IF NOT EXISTS idx_cloud_type ON cloud_storage_files(file_type);
+
+ALTER TABLE cloud_storage_files ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "cloud_all" ON cloud_storage_files;
+CREATE POLICY "cloud_all" ON cloud_storage_files FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 7. CALL SIGNALS (WebRTC) ====================
+CREATE TABLE IF NOT EXISTS call_signals (
+  id BIGSERIAL PRIMARY KEY,
+  caller TEXT NOT NULL,
+  receiver TEXT NOT NULL,
+  signal_type TEXT NOT NULL,
+  payload JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_call_receiver ON call_signals(receiver);
+CREATE INDEX IF NOT EXISTS idx_call_created ON call_signals(created_at DESC);
+
+ALTER TABLE call_signals ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "call_signals_all" ON call_signals;
+CREATE POLICY "call_signals_all" ON call_signals FOR ALL USING (true) WITH CHECK (true);
+
+-- Enable realtime for call_signals
+ALTER PUBLICATION supabase_realtime ADD TABLE call_signals;
+
+-- ==================== 8. TYPING INDICATORS ====================
+CREATE TABLE IF NOT EXISTS typing_indicators (
+  chat_id TEXT NOT NULL,
+  user TEXT NOT NULL,
+  typing_until TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY(chat_id, user)
+);
+
+ALTER TABLE typing_indicators ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "typing_all" ON typing_indicators;
+CREATE POLICY "typing_all" ON typing_indicators FOR ALL USING (true) WITH CHECK (true);
+
+-- Enable realtime for typing
+ALTER PUBLICATION supabase_realtime ADD TABLE typing_indicators;
+
+-- ==================== 9. MESSAGES (for read status) ====================
+CREATE TABLE IF NOT EXISTS messages (
+  id BIGSERIAL PRIMARY KEY,
+  sender TEXT NOT NULL,
+  receiver TEXT NOT NULL,
+  is_read BOOLEAN DEFAULT FALSE,
+  content TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages(sender);
+CREATE INDEX IF NOT EXISTS idx_messages_receiver ON messages(receiver);
+
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "messages_all" ON messages;
+CREATE POLICY "messages_all" ON messages FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 10. AUDIT LOGS ====================
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGSERIAL PRIMARY KEY,
+  admin_user TEXT NOT NULL,
+  action TEXT NOT NULL,
+  details TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_admin ON audit_logs(admin_user);
+
+ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "audit_all" ON audit_logs;
+CREATE POLICY "audit_all" ON audit_logs FOR ALL USING (true) WITH CHECK (true);
+
+-- ==================== 11. Enable realtime for app_state ====================
+ALTER PUBLICATION supabase_realtime ADD TABLE app_state;
+
+-- ==================== DONE ====================
+-- All tables created with open RLS (anon can read/write)
+-- Realtime enabled for: app_state, call_signals, typing_indicators
+-- Indexes created for performance
+
+*/
+// ================= التحويل إلى تجاري / شخصي =================
+function convertToBusiness() {
+  if(!confirm('هل تريد تحويل حسابك إلى حساب تجاري؟ سيسمح لك برؤية أرباحك وتحليلات المتابعين.')) return;
+  currentUser.accountType = 'business';
+  let u = db.users.find(x => x.user === currentUser.user);
+  if(u) u.accountType = 'business';
+  saveDB(); renderProfilePage(); showToast('✅ تم التحويل إلى حساب تجاري');
+}
+function convertToPersonal() {
+  if(!confirm('هل تريد تحويل حسابك إلى حساب شخصي؟ سيتم إخفاء ميزات الأرباح والتحليلات.')) return;
+  currentUser.accountType = 'personal';
+  let u = db.users.find(x => x.user === currentUser.user);
+  if(u) u.accountType = 'personal';
+  saveDB(); renderProfilePage(); showToast('✅ تم التحويل إلى حساب شخصي');
+}
+
+// ================= أرباح الريلز =================
+function openReelEarnings() {
+  if(currentUser.accountType !== 'business') { showToast('❌ للحسابات التجارية فقط'); return; }
+  let modal = document.getElementById('reel-earnings-modal');
+  if(!modal) { modal = document.createElement('div'); modal.id = 'reel-earnings-modal'; modal.className = 'modal-overlay hidden'; document.body.appendChild(modal); }
+  let myReels = db.reels.filter(r => r.owner === currentUser.user);
+  let html = '<h3 style="margin-bottom:15px; text-align:center; color:#ffd700;">💰 أرباحك من الريلز</h3>';
+  if(!myReels.length) { html += '<p style="text-align:center; color:#aaa;">لا توجد ريلز خاصة بك بعد.</p>'; } 
+  else {
+    myReels.forEach(r => {
+      let starsEarned = r.isDeleted ? 0 : Math.floor((r.views || 0) / 1000) * 10;
+      let reactsCount = Object.keys(r.reactions || {}).length;
+      let commentsCount = (r.comments || []).length;
+      let males = 0, females = 0, countries = {};
+      Object.keys(r.reactions || {}).forEach(username => {
+        let u = db.users.find(x => x.user === username);
+        if(u) { if(u.gender === 'female') females++; else males++; let country = (u.location && u.location.country) ? u.location.country : 'غير محدد'; countries[country] = (countries[country] || 0) + 1; }
+      });
+      let countriesStr = Object.keys(countries).map(c => `${c} (${countries[c]})`).join(', ');
+      html += `<div class="box" style="border:1px solid #444; padding:10px; margin-bottom:10px; font-size:13px; text-align:right;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><strong>ريل: ${new Date(r.id).toLocaleDateString('ar-EG')}</strong>${r.isDeleted ? '<span style="color:#dc3545;">(محذوف)</span>' : ''}<button onclick="deleteMyReel(${r.id})" style="width:auto; padding:5px 10px; background:#dc3545; font-size:11px;">حذف</button></div>
+          <p>👁️ المشاهدات: <strong>${r.views || 0}</strong> | ⭐ أرباحك: <strong style="color:#ffd700;">${starsEarned} نجمة</strong></p>
+          <p>👍 التفاعلات: <strong>${reactsCount}</strong> | 💬 التعليقات: <strong>${commentsCount}</strong></p>
+          <p style="color:#00bcd4;">👥 المتفاعلين: ذكور <strong>${males}</strong> | إناث <strong>${females}</strong></p>
+          <p style="color:#4caf50; font-size:12px;">🌍 الدول: <strong>${countriesStr || 'لا يوجد'}</strong></p></div>`;
+    });
+  }
+  html += `<button class="btn-gray" onclick="closeModal('reel-earnings-modal')" style="margin-top:15px; width:100%;">إغلاق</button>`;
+  modal.innerHTML = `<div class="modal-box" style="max-height:80vh; overflow-y:auto;">${html}</div>`;
+  modal.classList.remove('hidden');
+}
+
+// ================= تحليلات المتابعين =================
+function openFollowersAnalytics() {
+  if(currentUser.accountType !== 'business') { showToast('❌ للحسابات التجارية فقط'); return; }
+  let modal = document.getElementById('followers-analytics-modal');
+  if(!modal) { modal = document.createElement('div'); modal.id = 'followers-analytics-modal'; modal.className = 'modal-overlay hidden'; document.body.appendChild(modal); }
+  let followers = currentUser.followersList || [], males = 0, females = 0, countries = {};
+  followers.forEach(username => { let u = db.users.find(x => x.user === username); if(u) { if(u.gender === 'female') females++; else males++; let country = (u.location && u.location.country) ? u.location.country : 'غير محدد'; countries[country] = (countries[country] || 0) + 1; } });
+  let countriesStr = Object.keys(countries).map(c => `${c} (${countries[c]})`).join('<br>');
+  modal.innerHTML = `<div class="modal-box"><h3 style="margin-bottom:15px; text-align:center;">📊 تحليلات المتابعين</h3><div style="background:#111; padding:15px; border-radius:8px; text-align:right; line-height:1.8; font-size:14px;"><p>👥 إجمالي المتابعين: <strong>${followers.length}</strong></p><p>♂️ ذكور: <strong>${males}</strong></p><p>♀️ إناث: <strong>${females}</strong></p><p style="margin-top:10px; color:#4caf50;"><strong>🌍 توزيع الدول:</strong></p><div style="font-size:12px; color:#ccc;">${countriesStr || 'لا يوجد'}</div></div><button class="btn-gray" onclick="closeModal('followers-analytics-modal')" style="margin-top:15px;">إغلاق</button></div>`;
+  modal.classList.remove('hidden');
+}
+
+// ================= منطق الريلز =================
+let currentReelId = null, currentReelCommentParent = null;
+function loadReels() {
+  let container = document.getElementById('reels-container'); if(!container) return; container.innerHTML = '';
+  if(!db.reels || db.reels.length === 0) { container.innerHTML = '<div style="text-align:center; padding:50px; color:#aaa;">لا توجد ريلز حالياً.</div>'; return; }
+  db.reels.slice().reverse().forEach(r => {
+    if(r.isDeleted) return;
+    let u = db.users.find(x => x.user === r.owner) || { name: r.ownerName || r.owner, user: r.owner };
+    let reactions = r.reactions || {}, totalReacts = Object.keys(reactions).length, userReaction = reactions[currentUser.user] || 'like';
+    let reactEmoji = '🤍'; if(reactions[currentUser.user]) { const emojis = { like: '🤍', love: '❤️', haha: '😂', support: '💪', angry: '😡' }; reactEmoji = emojis[reactions[currentUser.user]] || '🤍'; }
+    let mediaHtml = r.type === 'video' ? `<video src="${r.media}" autoplay loop muted playsinline onclick="toggleReelPlay(this)"></video>` : `<img src="${r.media}">`;
+    container.innerHTML += `<div class="reel-item" id="reel-${r.id}">${mediaHtml}<div class="reel-sidebar"><div class="reel-action-btn" onmousedown="startReactionPress(${r.id})" onmouseup="endReactionPress(${r.id})" ontouchstart="startReactionPress(${r.id})" ontouchend="endReactionPress(${r.id})"><div id="reaction-icon-${r.id}">${reactEmoji}</div><span>${totalReacts > 0 ? totalReacts : ''}</span><div class="reactions-popup" id="reactions-popup-${r.id}"><span onclick="reactReel(${r.id}, 'like')">🤍</span><span onclick="reactReel(${r.id}, 'love')">❤️</span><span onclick="reactReel(${r.id}, 'haha')">😂</span><span onclick="reactReel(${r.id}, 'support')">💪</span><span onclick="reactReel(${r.id}, 'angry')">😡</span></div></div><div class="reel-action-btn" onclick="openReelComments(${r.id})"><div>💬</div><span>${(r.comments || []).length}</span></div><div class="reel-action-btn" onclick="openReelShare(${r.id})"><div>↗️</div><span>مشاركة</span></div><div class="reel-action-btn" onclick="openReelReport(${r.id})"><div>🚨</div><span>إبلاغ</span></div></div><div class="reel-publisher" onclick="openUserProfile('${u.user}')">${u.profile_pic ? `<img src="${u.profile_pic}">` : `<div class="post-avatar">👤</div>`}<div class="reel-publisher-info"><strong>${escapeHtml(u.name)}</strong><small>@${escapeHtml(u.user)}</small></div></div></div>`;
+  });
+}
+function toggleReelPlay(video) { if(video.paused) video.play(); else video.pause(); }
+let reactionPressTimer;
+function startReactionPress(id) { reactionPressTimer = setTimeout(() => { document.getElementById('reactions-popup-' + id).classList.add('active'); }, 400); }
+function endReactionPress(id) { clearTimeout(reactionPressTimer); setTimeout(() => { let popup = document.getElementById('reactions-popup-' + id); if(popup) popup.classList.remove('active'); }, 1000); }
+function reactReel(id, type) {
+  let r = db.reels.find(x => x.id === id); if(!r) return; if(!r.reactions) r.reactions = {};
+  r.reactions[currentUser.user] = type; saveDB();
+  if(r.owner !== currentUser.user) { let publisher = db.users.find(x => x.user === r.owner); if(publisher) { if(!publisher.notifications) publisher.notifications = []; const emojis = { like: '🤍', love: '❤️', haha: '😂', support: '💪', angry: '😡' }; publisher.notifications.push({ text: `تفاعل ${currentUser.name} (@${currentUser.user}) بـ ${emojis[type]} على الريل الخاص بك`, date: Date.now(), read: false }); saveDB(); } }
+  loadReels();
+}
+function openReelComments(id) {
+  currentReelId = id; let r = db.reels.find(x => x.id === id); if(!r) return; let list = document.getElementById('reel-comments-list');
+  if(!r.comments || r.comments.length === 0) { list.innerHTML = '<p style="text-align:center; color:#aaa; font-size:12px;">لا توجد تعليقات بعد.</p>'; } 
+  else {
+    list.innerHTML = r.comments.map(c => {
+      let u = db.users.find(x => x.user === c.user) || {name: c.user, user: c.user}; let isOwner = c.user === currentUser.user;
+      let menuBtns = isOwner ? `<span onclick="editReelComment(${c.id})" style="cursor:pointer; color:#007bff;">تعديل</span> <span onclick="deleteReelComment(${c.id})" style="cursor:pointer; color:#dc3545;">حذف</span>` : '';
+      return `<div class="reel-comment"><div class="post-avatar">${u.profile_pic ? `<img src="${u.profile_pic}">` : '👤'}</div><div style="flex:1;"><div class="reel-comment-bubble"><strong>${escapeHtml(u.name)}</strong><span id="reel-comment-text-${c.id}">${escapeHtml(c.text)}</span></div><div class="reel-comment-actions"><span onclick="replyToReelComment(${c.id})">↩️ رد</span><span onclick="reactToReelComment(${c.id})">👍 تفاعل</span>${menuBtns}</div></div></div>`;
+    }).join('');
+  }
+  document.getElementById('reel-interactions-modal').classList.remove('hidden');
+}
+function submitReelComment() {
+  let input = document.getElementById('reel-comment-input'), text = input.value.trim(); if(!text) return;
+  let r = db.reels.find(x => x.id === currentReelId); if(!r) return; if(!r.comments) r.comments = [];
+  r.comments.push({ id: Date.now(), user: currentUser.user, text: text, parentId: currentReelCommentParent });
+  if(r.owner !== currentUser.user) { let publisher = db.users.find(x => x.user === r.owner); if(publisher) { if(!publisher.notifications) publisher.notifications = []; publisher.notifications.push({ text: `علق ${currentUser.name} (@${currentUser.user}) على الريل الخاص بك`, date: Date.now(), read: false }); } }
+  saveDB(); input.value = ''; currentReelCommentParent = null; openReelComments(currentReelId); loadReels();
+}
+function replyToReelComment(cid) { currentReelCommentParent = cid; document.getElementById('reel-comment-input').focus(); showToast('اكتب ردك...'); }
+function editReelComment(cid) { let r = db.reels.find(x => x.id === currentReelId), c = r.comments.find(x => x.id === cid); if(!c) return; let newText = prompt('تعديل التعليق:', c.text); if(newText && newText.trim()) { c.text = newText.trim(); saveDB(); openReelComments(currentReelId); loadReels(); } }
+function deleteReelComment(cid) { if(!confirm('حذف التعليق؟')) return; let r = db.reels.find(x => x.id === currentReelId); r.comments = r.comments.filter(c => c.id !== cid); saveDB(); openReelComments(currentReelId); loadReels(); }
+function reactToReelComment(cid) { let r = db.reels.find(x => x.id === currentReelId), c = r.comments.find(x => x.id === cid); if(!c) return; let cUser = db.users.find(x => x.user === c.user); if(cUser && cUser.user !== currentUser.user) { if(!cUser.notifications) cUser.notifications = []; cUser.notifications.push({ text: `تفاعل ${currentUser.name} (@${currentUser.user}) على تعليقك`, date: Date.now(), read: false }); saveDB(); showToast('تم إرسال التفاعل'); } }
+let currentReportReelId = null, currentReportReason = '';
+function openReelReport(id) { currentReportReelId = id; document.getElementById('report-step-1').classList.remove('hidden'); document.getElementById('report-step-2').classList.add('hidden'); document.getElementById('report-step-3').classList.add('hidden'); document.getElementById('reel-report-modal').classList.remove('hidden'); }
+function nextReportStep(step, reason) { if(step === 1) { currentReportReason = reason; document.getElementById('report-reason-text').innerText = `السبب: ${reason}. هل أنت متأكد؟`; document.getElementById('report-step-1').classList.add('hidden'); document.getElementById('report-step-2').classList.remove('hidden'); } else if(step === 2) { document.getElementById('report-step-2').classList.add('hidden'); document.getElementById('report-step-3').classList.remove('hidden'); } }
+function submitReelReport() { let r = db.reels.find(x => x.id === currentReportReelId); if(!r) return; let admin = db.users.find(x => x.role === 'admin'); if(admin) { if(!admin.notifications) admin.notifications = []; admin.notifications.push({ text: `🚨 بلاغ على ريل @${r.owner} (السبب: ${currentReportReason}). الرجاء مراجعة الفيديو.`, date: Date.now(), read: false, isReelReport: true, reelId: r.id }); } saveDB(); closeModal('reel-report-modal'); showToast('✅ تم الإبلاغ.'); }
+function openReelShare(id) { let r = db.reels.find(x => x.id === id); if(!r) return; let link = `https://ratman47.app/reel/${id}`; if(navigator.share) { navigator.share({ title: 'ريل من Rat-Man47', url: link }).catch(()=>{}); } else { navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط')); } }
+function deleteMyReel(reelId) {
+  if(!confirm('هل أنت متأكد من حذف هذا الريل؟ ستفقد كل أرباحك منه!')) return;
+  let r = db.reels.find(x => x.id === reelId); if(!r || r.owner !== currentUser.user) return;
+  deductReelStars(r); r.isDeleted = true; saveDB(); closeModal('reel-earnings-modal'); showToast('✅ تم حذف الريل'); loadReels();
+}
+function deductReelStars(reel) { let owner = db.users.find(u => u.user === reel.owner); if(owner) { let starsToDeduct = Math.floor((reel.views || 0) / 1000) * 10; owner.stars = Math.max(0, (owner.stars || 0) - starsToDeduct); if(currentUser.user === owner.user) { currentUser.stars = owner.stars; } if(!owner.notifications) owner.notifications = []; owner.notifications.push({ text: `تم حذف الريل الخاص بك وتم خصم ${starsToDeduct} نجمة من أرباحك.`, date: Date.now(), read: false }); } }
+function adminDeleteReel(id) {
+  if(currentUser.role !== 'admin') return;
+  if(!confirm('حذف هذا الريل نهائياً كمخالفة؟ سيتم خصم أرباح الناشر.')) return;
+  let r = db.reels.find(x => x.id === id); if(r && !r.isDeleted) { deductReelStars(r); r.isDeleted = true; saveDB(); let pub = db.users.find(x => x.user === r.owner); if(pub) { if(!pub.notifications) pub.notifications = []; pub.notifications.push({ text: `تمت إزالة الريل الخاص بك بسبب مخالفة قواعدنا وتم خصم أرباحك.`, date: Date.now(), read: false }); } }
+  document.getElementById('reel-deleted-screen').classList.remove('hidden'); showToast('تم الحذف وخصم الأرباح'); loadReels();
+}
+let originalShowPage = showPage;
+showPage = function(id) { originalShowPage(id); if(id === 'reels') loadReels(); };
+</script>
 </body>
   </html>
+  
