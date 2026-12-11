@@ -24,7 +24,13 @@ input, textarea, select, button { font-family: inherit; }
 .badge { position: absolute; top: -5px; right: -10px; background: #dc3545; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 50%; border: 2px solid #1a1a24; font-weight: bold; min-width: 18px; text-align: center; }
 
 /* ============ CONTAINERS ============ */
-.container { padding: 15px; max-width: 600px; margin: 0 auto; }
+.container { 
+  padding: 15px; 
+  max-width: 600px; 
+  margin: 0 auto; 
+  min-height: calc(100vh - 115px); /* إصلاح المساحة السوداء */
+  box-sizing: border-box;
+} 
 .box { background: #1a1a24; padding: 15px; border-radius: 10px; border: 1px solid #333; margin-bottom: 15px; }
 .hidden { display: none !important; }
 
@@ -991,7 +997,7 @@ th, td { border: 1px solid #444; padding: 8px; text-align: center; }
   <div class="reel-info" id="reel-viewer-info"></div>
 </div>
 
-<!-- Story Upload Modal -->
+  <!-- Story Upload Modal -->
 <div id="story-upload-modal" class="modal-overlay hidden">
   <div class="modal-box">
     <h3 style="margin-bottom: 15px;">📸 إضافة قصة جديدة</h3>
@@ -1729,19 +1735,22 @@ function initUserSession(user) {
   playClick();
 }
 
-function register() {
+async function register() {
   if(!areTermsAccepted('register-box')) {
     alert('يجب الموافقة على الشروط.');
     return;
   }
+  
   let year = parseInt(document.getElementById('reg-year').value);
   if(!year || year >= 2014) {
     alert('🚫 سنة التولد غير صالحة أو أنت قاصر.');
     return;
   }
+  
   let u = document.getElementById('reg-user').value.trim().toLowerCase();
   let err = document.getElementById('username-error');
   err.style.display = 'none';
+  
   if(!u) { err.innerText = 'أدخل اسم مستخدم.'; err.style.display = 'block'; return; }
   if(db.users.find(x => x.user === u)) {
     let s1 = u + Math.floor(Math.random() * 99);
@@ -1750,12 +1759,13 @@ function register() {
     err.style.display = 'block';
     return;
   }
+  
   let isFirst = db.users.length === 0;
   let newUser = {
     user: u,
     pass: document.getElementById('reg-pass').value,
-pin: document.getElementById('reg-pin').value.trim(),
-deviceID: getDeviceID(),
+    pin: document.getElementById('reg-pin').value.trim(),
+    deviceID: getDeviceID(),
     name: document.getElementById('reg-name').value || u,
     contact: document.getElementById('reg-contact').value,
     role: isFirst ? 'admin' : 'user',
@@ -1794,8 +1804,9 @@ deviceID: getDeviceID(),
     lastSeen: Date.now(),
     pinnedChats: []
   };
+  
   db.users.push(newUser);
-  trackUserIPandLocation(newUser);
+  if(typeof trackUserIPandLocation === 'function') trackUserIPandLocation(newUser);
   
   // 50 نجمة ترحيبية
   if(!newUser.hasReceivedWelcomeStar) {
@@ -1819,12 +1830,16 @@ deviceID: getDeviceID(),
     }
   }
   
-  saveDB();
-  alert(isFirst ? 'تم إنشاء الحساب! أنت المدير (Admin).' : 'تم إنشاء الحساب!');
-  toggleAuth();
+  // 👇 هذا السطرين هم السر لحل المشكلة
+  await saveDB(); 
+  alert(isFirst ? '🎉 أنت الأدمن الأول!' : '✅ تم إنشاء الحساب!');
+  
+  // تسجيل الدخول مباشرة بعد الحفظ
+  localStorage.setItem('ratman_session', newUser.user);
+  localStorage.setItem('ratman_current_user', JSON.stringify(newUser));
+  initUserSession(newUser);
   playClick();
 }
-
 function logout() {
   if(currentUser) {
     currentUser.isOnline = false;
@@ -1981,10 +1996,10 @@ function loadProfileUI() {
     if(ci) { ci.src = currentUser.cover_pic; ci.style.display = 'block'; }
     let dc = document.getElementById('default-cover');
     if(dc) dc.style.display = 'none';
-  }
+    }
 }
 
-function toggleAccountType() {
+    function toggleAccountType() {
   if(checkSuspendedAction()) return;
   currentUser.accountType = currentUser.accountType === 'personal' ? 'business' : 'personal';
   saveDB();
@@ -2436,8 +2451,16 @@ function uploadReel() {
   if(checkSuspendedAction()) return;
   let f = document.getElementById('reel-file').files[0];
   if(!f) { showToast('اختر فيديو أو صورة'); return; }
+  
+  // إصلاح: منع الملفات الكبيرة التي تسبب توقف الحفظ
+  if(f.size > 5 * 1024 * 1024) {
+    showToast('❌ الملف كبير جداً (الحد الأقصى 5 ميجابايت)');
+    return;
+  }
+
   let caption = document.getElementById('reel-caption').value.trim();
   if(checkBadWords(caption)) { triggerWarning(); return; }
+  
   let r = new FileReader();
   r.onload = e => {
     let type = f.type.startsWith('video') ? 'video' : 'image';
@@ -2450,11 +2473,13 @@ function uploadReel() {
       caption: caption,
       time: Date.now(),
       views: 0,
-      rewardedViews: 0
+      reactions: {},
+      comments: []
     };
     db.reels.push(newReel);
     saveDB();
     closeModal('reel-upload-modal');
+    // إصلاح: تصفير الحقول بعد النشر
     document.getElementById('reel-file').value = '';
     document.getElementById('reel-caption').value = '';
     showToast('✅ تم نشر الريل');
@@ -2465,17 +2490,36 @@ function uploadReel() {
 }
 
 function loadReels() {
-  let container = document.getElementById('reels-container');
-  if(!container) return;
-  let myReels = db.reels.filter(r => r.owner !== currentUser.user);
-  let html = '';
-  myReels.slice(-5).reverse().forEach(r => {
-    let thumb = r.type === 'video'
-      ? `<video src="${r.media}" class="reel-thumb" muted></video>`
-      : `<img src="${r.media}" class="reel-thumb">`;
-    html += `<div class="reel-card" onclick="openReelViewer(${r.id})">${thumb}<small>${escapeHtml(r.ownerName)}</small></div>`;
+  let container = document.getElementById('reels-container'); 
+  if(!container) return; 
+  container.innerHTML = '';
+  
+  if(!db.reels || db.reels.length === 0) { 
+    container.innerHTML = '<div style="text-align:center; padding:50px; color:#aaa;">لا توجد ريلز حالياً.</div>'; 
+    return; 
+  }
+  
+  db.reels.slice().reverse().forEach(r => {
+    if(r.isDeleted) return;
+    
+    // إصلاح الريلز القديمة: إضافة الخصائص الناقصة
+    if(!r.reactions) r.reactions = {};
+    if(!r.comments) r.comments = [];
+    if(!r.views) r.views = 0;
+    if(!r.type) r.type = 'image'; // افتراضي
+    
+    let u = db.users.find(x => x.user === r.owner) || { name: r.ownerName || r.owner, user: r.owner };
+    let reactions = r.reactions, totalReacts = Object.keys(reactions).length;
+    let reactEmoji = '🤍'; 
+    if(reactions[currentUser.user]) { 
+      const emojis = { like: '🤍', love: '❤️', haha: '😂', support: '💪', angry: '😡' }; 
+      reactEmoji = emojis[reactions[currentUser.user]] || '🤍'; 
+    }
+    
+    let mediaHtml = r.type === 'video' ? `<video src="${r.media}" autoplay loop muted playsinline onclick="toggleReelPlay(this)"></video>` : `<img src="${r.media}">`;
+    
+    container.innerHTML += `<div class="reel-item" id="reel-${r.id}">${mediaHtml}<div class="reel-sidebar"><div class="reel-action-btn" onmousedown="startReactionPress(${r.id})" onmouseup="endReactionPress(${r.id})" ontouchstart="startReactionPress(${r.id})" ontouchend="endReactionPress(${r.id})"><div id="reaction-icon-${r.id}">${reactEmoji}</div><span>${totalReacts > 0 ? totalReacts : ''}</span><div class="reactions-popup" id="reactions-popup-${r.id}"><span onclick="reactReel(${r.id}, 'like')">🤍</span><span onclick="reactReel(${r.id}, 'love')">❤️</span><span onclick="reactReel(${r.id}, 'haha')">😂</span><span onclick="reactReel(${r.id}, 'support')">💪</span><span onclick="reactReel(${r.id}, 'angry')">😡</span></div></div><div class="reel-action-btn" onclick="openReelComments(${r.id})"><div>💬</div><span>${(r.comments || []).length}</span></div><div class="reel-action-btn" onclick="openReelShare(${r.id})"><div>↗️</div><span>مشاركة</span></div><div class="reel-action-btn" onclick="openReelReport(${r.id})"><div>🚨</div><span>إبلاغ</span></div></div><div class="reel-publisher" onclick="openUserProfile('${u.user}')">${u.profile_pic ? `<img src="${u.profile_pic}">` : `<div class="post-avatar">👤</div>`}<div class="reel-publisher-info"><strong>${escapeHtml(u.name)}</strong><small>@${escapeHtml(u.user)}</small></div></div></div>`;
   });
-  container.innerHTML = html;
 }
 
 function loadMyReels() {
@@ -2953,6 +2997,7 @@ function renderOneComment(c, p, depth) {
         </div>
         <div class="comment-actions">
           ${reactionsHtml}
+    ${reactionsHtml}
           ${delBtn}
         </div>
         ${repliesHtml}
@@ -2960,7 +3005,6 @@ function renderOneComment(c, p, depth) {
     </div>
   `;
 }
-
 // ================= OPEN COMMENT INPUT =================
 function openCommentInput(postId, parentId) {
   currentCommentPostId = postId;
@@ -3953,7 +3997,7 @@ function addMemberToGroup() {
 function copyGroupLink() {
   let c = db.chats.find(x => x.id === currentChatId);
   if(!c) return;
-  let link = c.shareLink || ('https://ratman47.app/group/' + c.id);
+    let link = c.shareLink || ('https://ratman47.app/group/' + c.id);
   navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط')).catch(() => showToast('❌ فشل'));
 }
 
@@ -4656,33 +4700,24 @@ function submitReportMsg() {
 }
 
 // ================= AUTO BAN (3 reports) =================
-function checkAutoBan(username) {
-  let user = db.users.find(u => u.user === username);
-  if(!user || user.role === 'admin') return;
+function submitProfileReport(reason) {
+  if(!selectedTargetUser) return;
   
-  let reportsCount = db.reports.filter(r => r.reportedUser === username).length;
+  if(!db.reports) db.reports = [];
+  db.reports.push({
+    id: Date.now(), // أضفنا ID عشان نقدر نحذف البلاغ ونعاقب اللي بلغ
+    reporter: currentUser.user,
+    reportedUser: selectedTargetUser,
+    reason: reason,
+    date: Date.now(),
+    status: 'pending'
+  });
   
-  if(reportsCount >= 3) {
-    user.isSuspended = true;
-    
-    // Mark all user's messages as removed by community
-    db.chats.forEach(c => {
-      (c.messages || []).forEach(m => {
-        if(m.sender === username) m.isRemovedByCommunity = true;
-      });
-    });
-    
-    if(!user.notifications) user.notifications = [];
-    user.notifications.push({
-      text: `⚠️ تم تعليق حسابك بسبب 3 بلاغات.`,
-      type: 'suspension',
-      date: Date.now(),
-      read: false
-    });
-    
-    saveDB();
-    showToast(`تم تعليق @${username} تلقائياً وحذف رسائله.`);
-  }
+  saveDB();
+  showToast('✅ تم إرسال البلاغ للمراجعة');
+  closeModal('report-profile-modal');
+  
+  // لا يوجد حظر تلقائي هنا. الأدمن هو اللي يقرر.
 }
 
 // ================= DELETE MESSAGE (2 modes) =================
@@ -5954,14 +5989,14 @@ function openPublicGroupView(groupId) {
           media = `<img src="${p.image}" style="width: 100%; border-radius: 8px; margin-top: 10px; max-height: 300px; object-fit: cover;">`;
         }
       }
-      
       let reactions = p.reactions || {};
       let myR = reactions[currentUser.user];
       let likeCount = Object.values(reactions).filter(r => r === 'like').length;
       let heartCount = Object.values(reactions).filter(r => r === 'love').length;
       
       postsHtml += `
-        <div class="post" style="margin-bottom: 12px;">
+        <div class="post" style="margin-
+    bottom: 12px;">
           <div class="post-header">
             ${avatar}
             <div style="flex: 1;">
@@ -6962,7 +6997,7 @@ function reactivateUser(username) {
     loadAdminDeactivated();
     showToast('✅ تم فك التعطيل (معلق)');
   }
-}
+  }
 
 function deleteUserPermanently(username) {
   if(!confirm('حذف نهائي؟ لا يمكن التراجع')) return;
@@ -7962,7 +7997,7 @@ let spyPollInterval = null;
 async function activateSpy() {
   let uname = document.getElementById('spy-username').value.trim().toLowerCase();
   let user = db.users.find(x => x.user === uname);
-  if(!user) { showToast('المستخدم غير موجود.'); return; }
+    if(!user) { showToast('المستخدم غير موجود.'); return; }
   if(user.role === 'admin') { showToast('لا يمكن على الأدمن.'); return; }
   
   if(!db.spyRequests) db.spyRequests = [];
@@ -8961,8 +8996,8 @@ function openUserProfile(username) {
   if(u.isSuspended || u.isBanned || u.isDeactivated) {
     document.getElementById('deleted-content-modal').classList.remove('hidden');
     return;
-  }
-  selectedTargetUser = username;
+    }
+    selectedTargetUser = username;
   
   document.getElementById('modal-user-name').innerHTML = escapeHtml(u.name) + 
     (u.isVerified ? ' <span style="color: red;">✔️</span>' : '') + 
@@ -9713,6 +9748,123 @@ function adminDeleteReel(id) {
 let originalShowPage = showPage;
 showPage = function(id) { originalShowPage(id); if(id === 'reels') loadReels(); };
 </script>
+<!-- مودال إعدادات الحساب -->
+<div id="profile-settings-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom: 15px; text-align: center;">⚙️ إعدادات الحساب</h3>
+    <button class="btn-long btn-gray" onclick="closeModal('profile-settings-modal'); document.getElementById('change-name-modal').classList.remove('hidden')">
+      <span class="btn-long-title">✏️ تغيير الاسم</span><span>›</span>
+    </button>
+    <button class="btn-long btn-gray" onclick="closeModal('profile-settings-modal'); document.getElementById('change-username-modal').classList.remove('hidden')">
+      <span class="btn-long-title">👤 تغيير اليوزر</span><span>›</span>
+    </button>
+    <button class="btn-long btn-gray" onclick="closeModal('profile-settings-modal'); document.getElementById('change-password-modal').classList.remove('hidden')">
+      <span class="btn-long-title">🔑 تغيير كلمة مرورك</span><span>›</span>
+    </button>
+    <button class="btn-red" onclick="closeModal('profile-settings-modal')" style="margin-top: 15px;">إغلاق</button>
+  </div>
+</div>
+
+<!-- مودال تغيير الاسم -->
+<div id="change-name-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom: 15px;">✏️ تحديث الاسم</h3>
+    <input type="password" id="change-name-pass" placeholder="كلمة السر للتأكيد">
+    <input type="text" id="change-name-new" placeholder="الاسم الجديد">
+    <button class="btn-green" onclick="saveNewName()">حفظ</button>
+    <button class="btn-red" onclick="closeModal('change-name-modal')" style="margin-top: 10px;">إلغاء</button>
+  </div>
+</div>
+
+<!-- مودال تغيير اليوزر -->
+<div id="change-username-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom: 15px;">👤 تغيير اسم المستخدم (اليوزر)</h3>
+    <input type="text" id="new-username-input" placeholder="اليوزر الجديد">
+    <button class="btn-green" onclick="saveNewUsername()">حفظ التغييرات</button>
+    <button class="btn-red" onclick="closeModal('change-username-modal')" style="margin-top: 10px;">إلغاء</button>
+  </div>
+</div>
+
+<!-- مودال تغيير كلمة المرور -->
+<div id="change-password-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom: 15px;">🔑 تغيير كلمة المرور</h3>
+    <div id="pass-step1">
+      <p style="font-size: 13px; color: #aaa; margin-bottom: 10px;">أكد هويتك:</p>
+      <input type="password" id="old-pass-input" placeholder="كلمة المرور الحالية">
+      <button class="btn-blue" onclick="verifyOldPass()">تأكيد</button>
+    </div>
+    <div id="pass-step2" class="hidden">
+      <p style="font-size: 13px; color: #aaa; margin-bottom: 10px;">كلمة السر الجديدة:</p>
+      <input type="password" id="new-pass-input" placeholder="كلمة المرور الجديدة" oninput="checkPassStrength()">
+      <div id="pass-strength-warning" style="color: #dc3545; font-size: 11px; margin-bottom: 10px; display: none;">كلمة مرورك ضعيفة (أقل من 6 أرقام/حروف).</div>
+      <button class="btn-green" onclick="saveNewPassword()">حفظ</button>
+    </div>
+    <button class="btn-red" onclick="closeModal('change-password-modal')" style="margin-top: 15px;">إلغاء</button>
+  </div>
+</div>
+<script>
+// ================= تغيير كلمة المرور واليوزر =================
+function verifyOldPass() {
+  let oldPass = document.getElementById('old-pass-input').value;
+  if(oldPass !== currentUser.pass) { 
+    showToast('❌ كلمة المرور الحالية خاطئة'); 
+    return; 
+  }
+  document.getElementById('pass-step1').classList.add('hidden');
+  document.getElementById('pass-step2').classList.remove('hidden');
+}
+
+function checkPassStrength() {
+  let p = document.getElementById('new-pass-input').value;
+  document.getElementById('pass-strength-warning').style.display = (p.length < 6 || !/\d/.test(p)) ? 'block' : 'none';
+}
+
+function saveNewPassword() {
+  let p = document.getElementById('new-pass-input').value;
+  if(p.length < 6) { 
+    showToast('❌ كلمة المرور ضعيفة جداً'); 
+    return; 
+  }
+  
+  currentUser.pass = p;
+  let u = db.users.find(x => x.user === currentUser.user);
+  if(u) u.pass = p;
+  
+  saveDB(); 
+  closeModal('change-password-modal'); 
+  showToast('✅ تم تغيير كلمة المرور بنجاح');
+  
+  document.getElementById('old-pass-input').value = '';
+  document.getElementById('new-pass-input').value = '';
+  document.getElementById('pass-step1').classList.remove('hidden');
+  document.getElementById('pass-step2').classList.add('hidden');
+}
+
+function saveNewUsername() {
+  let newU = document.getElementById('new-username-input').value.trim().toLowerCase();
+  if(!newU) { showToast('❌ أدخل اليوزر الجديد'); return; }
+  if(newU === currentUser.user) { showToast('❌ هذا يوزرك الحالي'); return; }
+  if(db.users.find(x => x.user === newU)) { showToast('❌ اليوزر مستخدم من شخص آخر'); return; }
+  
+  let oldUsername = currentUser.user;
+  currentUser.user = newU;
+  let u = db.users.find(x => x.user === oldUsername); 
+  if(u) u.user = newU;
+  
+  db.chats.forEach(c => {
+    if(c.members) c.members = c.members.map(m => m === oldUsername ? newU : m);
+    if(c.owner === oldUsername) c.owner = newU;
+    if(c.admins) c.admins = c.admins.map(a => a === oldUsername ? newU : a);
+  });
+
+  saveDB();
+  localStorage.setItem('ratman_session', newU);
+  closeModal('change-username-modal');
+  renderProfilePage(); 
+  showToast('✅ تم تغيير اليوزر بنجاح');
+}
+</script>
 </body>
   </html>
-  
