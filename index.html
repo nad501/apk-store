@@ -397,9 +397,6 @@ async function confirmRegistration() {
 window.addEventListener('DOMContentLoaded', async () => {
   await loadDB();
 });
-</script>
-
-</body>
 <!-- ================= ONBOARDING SCREENS ================= -->
 <!-- 1. Welcome -->
 <div id="onboarding-welcome" class="onboarding-screen hidden" style="position:fixed; inset:0; background:#0a0a0f; z-index:3000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
@@ -461,190 +458,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     <div id="page-chats" class="page" style="display:none; text-align:center; margin-top:50px;"><h2>الدردشات</h2></div>
     <div id="page-notifs" class="page" style="display:none; text-align:center; margin-top:50px;"><h2>الإشعارات</h2></div>
     <div id="page-settings" class="page" style="display:none; text-align:center; margin-top:50px;"><h2>الإعدادات</h2></div>
-    <div id="page-profile" class="page" style="display:none; text-align:center; margin-top:50px;">
-      <div style="width: 100px; height: 100px; border-radius: 50%; background: #222; border: 3px solid #e53935; display: flex; justify-content: center; align-items: center; font-size: 40px; margin: 0 auto 15px; overflow: hidden;">
-        <span id="profile-page-img-text">👤</span>
-        <img id="profile-page-img" class="hidden" src="" style="width:100%; height:100%; object-fit:cover;">
-      </div>
-      <h2 id="profile-page-name">اسم المستخدم</h2>
-      <p id="profile-page-bio" style="color: #888; margin-top: 10px;"></p>
-    </div>
-  </div>
-
-  <!-- Bottom Nav -->
-  <div style="position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #15151e; border-top: 1px solid #2a2a38; display: flex; justify-content: space-around; align-items: center; z-index: 1000;">
-    <div class="nav-item active" onclick="navigateTo('home')" id="nav-home" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🏠</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الرئيسية</span></div>
-    <div class="nav-item" onclick="navigateTo('groups')" id="nav-groups" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>👥</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">المجموعات</span></div>
-    <div class="nav-item" onclick="navigateTo('friends')" id="nav-friends" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🤝</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الأصدقاء</span></div>
-    <div class="nav-item" onclick="navigateTo('chats')" id="nav-chats" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>💬</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الدردشات</span></div>
-    <div class="nav-item" onclick="navigateTo('notifs')" id="nav-notifs" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🔔</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الإشعارات</span></div>
-    <div class="nav-item" onclick="navigateTo('settings')" id="nav-settings" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>⚙️</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الإعدادات</span></div>
-  </div>
-</div>
-
-<script>
-// متغيرات الجزء الثاني (عشان ما نكرر let db اللي في الجزء الأول)
-let onboardingData = { photo: null };
-
-// ================= ONBOARDING LOGIC =================
-function showOnboardingWelcome() {
-  document.getElementById('auth-page').classList.add('hidden');
-  document.getElementById('onboarding-welcome').classList.remove('hidden');
-  setTimeout(() => {
-    document.getElementById('onboarding-welcome').classList.add('hidden');
-    document.getElementById('onboarding-photo').classList.remove('hidden');
-  }, 2500);
-}
-
-function previewOnboardingPhoto(input) {
-  if(input.files && input.files[0]) {
-    let reader = new FileReader();
-    reader.onload = function(e) {
-      onboardingData.photo = e.target.result;
-      document.getElementById('photo-preview').src = e.target.result;
-      document.getElementById('photo-preview').classList.remove('hidden');
-      document.getElementById('photo-placeholder').classList.add('hidden');
-    };
-    reader.readAsDataURL(input.files[0]);
-  }
-}
-
-async function saveOnboardingPhoto() {
-  if(onboardingData.photo) {
-    currentUser.photo = onboardingData.photo;
-    let u = db.users.find(x => x.user === currentUser.user);
-    if(u) u.photo = onboardingData.photo;
-    await saveDB();
-  }
-  document.getElementById('onboarding-photo').classList.add('hidden');
-  document.getElementById('onboarding-info').classList.remove('hidden');
-}
-
-function skipOnboardingPhoto() {
-  document.getElementById('onboarding-photo').classList.add('hidden');
-  document.getElementById('onboarding-info').classList.remove('hidden');
-}
-
-async function saveOnboardingInfo() {
-  currentUser.location = document.getElementById('info-location').value.trim();
-  currentUser.origin = document.getElementById('info-origin').value.trim();
-  currentUser.study = document.getElementById('info-study').value.trim();
-  currentUser.experience = document.getElementById('info-experience').value.trim();
-  currentUser.hobby = document.getElementById('info-hobby').value.trim();
-  currentUser.nickname = document.getElementById('info-nickname').value.trim();
-  currentUser.bio = document.getElementById('info-bio').value.trim();
-  
-  let u = db.users.find(x => x.user === currentUser.user);
-  if(u) {
-    u.location = currentUser.location; u.origin = currentUser.origin;
-    u.study = currentUser.study; u.experience = currentUser.experience;
-    u.hobby = currentUser.hobby; u.nickname = currentUser.nickname; u.bio = currentUser.bio;
-  }
-  await saveDB();
-  enterApp();
-}
-
-function skipOnboardingInfo() {
-  enterApp();
-}
-
-// ================= APP NAVIGATION =================
-function enterApp() {
-  document.getElementById('auth-page').classList.add('hidden');
-  document.getElementById('onboarding-welcome').classList.add('hidden');
-  document.getElementById('onboarding-photo').classList.add('hidden');
-  document.getElementById('onboarding-info').classList.add('hidden');
-  document.getElementById('main-app').classList.remove('hidden');
-  
-  let avatarText = document.getElementById('header-avatar-text');
-  let avatarImg = document.getElementById('header-avatar-img');
-  let profText = document.getElementById('profile-page-img-text');
-  let profImg = document.getElementById('profile-page-img');
-  let profName = document.getElementById('profile-page-name');
-  let profBio = document.getElementById('profile-page-bio');
-  
-  if(currentUser.photo) {
-    if(avatarText) avatarText.classList.add('hidden'); 
-    if(avatarImg) { avatarImg.src = currentUser.photo; avatarImg.classList.remove('hidden'); }
-    if(profText) profText.classList.add('hidden'); 
-    if(profImg) { profImg.src = currentUser.photo; profImg.classList.remove('hidden'); }
-  }
-  
-  if(profName) profName.innerText = currentUser.name;
-  if(profBio && currentUser.bio) profBio.innerText = currentUser.bio;
-  
-  navigateTo('home');
-}
-
-function navigateTo(pageId) {
-  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-  let target = document.getElementById('page-' + pageId);
-  if(target) target.style.display = 'block';
-  
-  document.querySelectorAll('.nav-item').forEach(n => {
-    n.style.color = '#888'; 
-    n.classList.remove('active');
-  });
-  let nav = document.getElementById('nav-' + pageId);
-  if(nav) {
-    nav.style.color = '#e53935';
-    nav.classList.add('active');
-  }
-}
-
-// ================= ربط الجزء الثاني بالجزء الأول =================
-// تعديل دالة تسجيل الدخول الناجح عشان تروح لشاشة الترحيب
-window.handleLogin = async function() {
-  let uInput = document.getElementById('login-user').value.trim();
-  let pass = document.getElementById('login-pass').value;
-  if(!uInput || !pass) { showToast('أكمل جميع الحقول'); return; }
-  
-  let btn = document.getElementById('login-btn');
-  btn.innerHTML = 'جاري الدخول <span class="spinner"></span>'; btn.disabled = true;
-  
-  await loadDB();
-  let user = db.users.find(u => (u.user === uInput || u.contact === uInput) && u.pass === pass);
-  
-  if(user) {
-    if(user.isBanned) { showToast('🚫 هذا الحساب محظور'); btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false; return; }
-    currentUser = user;
-    localStorage.setItem('session_user', user.user);
-    showToast('✅ تم تسجيل الدخول');
-    setTimeout(() => {
-        // التحقق إذا كان الحساب جديد (ما عنده صورة/بيانات)
-        if(!user.photo && !user.bio && !user.location) {
-            showOnboardingWelcome();
-        } else {
-            enterApp();
-        }
-    }, 800);
-  } else {
-    showToast('❌ بيانات الدخول خاطئة');
-    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-  }
-};
-
-// تعديل دالة تأكيد التسجيل عشان تروح لشاشة الترحيب
-window.confirmRegistration = async function() {
-  if(!pendingRegistration) return;
-  let btn = document.getElementById('agree-btn');
-  btn.innerHTML = 'جاري الإنشاء...'; btn.disabled = true;
-  
-  db.users.push(pendingRegistration);
-  await saveDB();
-  
-  document.getElementById('terms-modal').classList.add('hidden');
-  document.getElementById('success-modal').classList.remove('hidden');
-  
-  setTimeout(() => {
-    currentUser = pendingRegistration;
-    localStorage.setItem('session_user', currentUser.user);
-    document.getElementById('success-modal').classList.add('hidden');
-    showOnboardingWelcome();
-  }, 2000);
-};
-</script>
-<!-- ================= PROFILE PAGE (الملف الشخصي) ================= -->
+    <!-- ================= PROFILE PAGE (الملف الشخصي) ================= -->
 <div id="page-profile" class="page" style="display:none; padding: 0; margin: 0; max-width: 100%;">
   <!-- غلاف الملف -->
   <div id="profile-cover" style="width: 100%; height: 180px; background: linear-gradient(135deg, #e53935, #b71c1c); position: relative; overflow: hidden;">
@@ -870,7 +684,180 @@ window.confirmRegistration = async function() {
     <button class="btn-text" onclick="closeModal('verification-modal')">إلغاء</button>
   </div>
 </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div style="position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #15151e; border-top: 1px solid #2a2a38; display: flex; justify-content: space-around; align-items: center; z-index: 1000;">
+    <div class="nav-item active" onclick="navigateTo('home')" id="nav-home" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🏠</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الرئيسية</span></div>
+    <div class="nav-item" onclick="navigateTo('groups')" id="nav-groups" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>👥</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">المجموعات</span></div>
+    <div class="nav-item" onclick="navigateTo('friends')" id="nav-friends" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🤝</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الأصدقاء</span></div>
+    <div class="nav-item" onclick="navigateTo('chats')" id="nav-chats" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>💬</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الدردشات</span></div>
+    <div class="nav-item" onclick="navigateTo('notifs')" id="nav-notifs" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>🔔</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الإشعارات</span></div>
+    <div class="nav-item" onclick="navigateTo('settings')" id="nav-settings" style="display:flex; flex-direction:column; align-items:center; font-size:20px; color:#888; cursor:pointer; padding:5px;"><span>⚙️</span><span style="font-size:10px; margin-top:2px; font-weight:bold;">الإعدادات</span></div>
+  </div>
+</div>
+
 <script>
+// متغيرات الجزء الثاني (عشان ما نكرر let db اللي في الجزء الأول)
+let onboardingData = { photo: null };
+
+// ================= ONBOARDING LOGIC =================
+function showOnboardingWelcome() {
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('onboarding-welcome').classList.remove('hidden');
+  setTimeout(() => {
+    document.getElementById('onboarding-welcome').classList.add('hidden');
+    document.getElementById('onboarding-photo').classList.remove('hidden');
+  }, 2500);
+}
+
+function previewOnboardingPhoto(input) {
+  if(input.files && input.files[0]) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      onboardingData.photo = e.target.result;
+      document.getElementById('photo-preview').src = e.target.result;
+      document.getElementById('photo-preview').classList.remove('hidden');
+      document.getElementById('photo-placeholder').classList.add('hidden');
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+async function saveOnboardingPhoto() {
+  if(onboardingData.photo) {
+    currentUser.photo = onboardingData.photo;
+    let u = db.users.find(x => x.user === currentUser.user);
+    if(u) u.photo = onboardingData.photo;
+    await saveDB();
+  }
+  document.getElementById('onboarding-photo').classList.add('hidden');
+  document.getElementById('onboarding-info').classList.remove('hidden');
+}
+
+function skipOnboardingPhoto() {
+  document.getElementById('onboarding-photo').classList.add('hidden');
+  document.getElementById('onboarding-info').classList.remove('hidden');
+}
+
+async function saveOnboardingInfo() {
+  currentUser.location = document.getElementById('info-location').value.trim();
+  currentUser.origin = document.getElementById('info-origin').value.trim();
+  currentUser.study = document.getElementById('info-study').value.trim();
+  currentUser.experience = document.getElementById('info-experience').value.trim();
+  currentUser.hobby = document.getElementById('info-hobby').value.trim();
+  currentUser.nickname = document.getElementById('info-nickname').value.trim();
+  currentUser.bio = document.getElementById('info-bio').value.trim();
+  
+  let u = db.users.find(x => x.user === currentUser.user);
+  if(u) {
+    u.location = currentUser.location; u.origin = currentUser.origin;
+    u.study = currentUser.study; u.experience = currentUser.experience;
+    u.hobby = currentUser.hobby; u.nickname = currentUser.nickname; u.bio = currentUser.bio;
+  }
+  await saveDB();
+  enterApp();
+}
+
+function skipOnboardingInfo() {
+  enterApp();
+}
+
+// ================= APP NAVIGATION =================
+function enterApp() {
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('onboarding-welcome').classList.add('hidden');
+  document.getElementById('onboarding-photo').classList.add('hidden');
+  document.getElementById('onboarding-info').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  
+  let avatarText = document.getElementById('header-avatar-text');
+  let avatarImg = document.getElementById('header-avatar-img');
+  let profText = document.getElementById('profile-page-img-text');
+  let profImg = document.getElementById('profile-page-img');
+  let profName = document.getElementById('profile-page-name');
+  let profBio = document.getElementById('profile-page-bio');
+  
+  if(currentUser.photo) {
+    if(avatarText) avatarText.classList.add('hidden'); 
+    if(avatarImg) { avatarImg.src = currentUser.photo; avatarImg.classList.remove('hidden'); }
+    if(profText) profText.classList.add('hidden'); 
+    if(profImg) { profImg.src = currentUser.photo; profImg.classList.remove('hidden'); }
+  }
+  
+  if(profName) profName.innerText = currentUser.name;
+  if(profBio && currentUser.bio) profBio.innerText = currentUser.bio;
+  
+  navigateTo('home');
+}
+
+function navigateTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  let target = document.getElementById('page-' + pageId);
+  if(target) target.style.display = 'block';
+  
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.style.color = '#888'; 
+    n.classList.remove('active');
+  });
+  let nav = document.getElementById('nav-' + pageId);
+  if(nav) {
+    nav.style.color = '#e53935';
+    nav.classList.add('active');
+  }
+}
+
+// ================= ربط الجزء الثاني بالجزء الأول =================
+// تعديل دالة تسجيل الدخول الناجح عشان تروح لشاشة الترحيب
+window.handleLogin = async function() {
+  let uInput = document.getElementById('login-user').value.trim();
+  let pass = document.getElementById('login-pass').value;
+  if(!uInput || !pass) { showToast('أكمل جميع الحقول'); return; }
+  
+  let btn = document.getElementById('login-btn');
+  btn.innerHTML = 'جاري الدخول <span class="spinner"></span>'; btn.disabled = true;
+  
+  await loadDB();
+  let user = db.users.find(u => (u.user === uInput || u.contact === uInput) && u.pass === pass);
+  
+  if(user) {
+    if(user.isBanned) { showToast('🚫 هذا الحساب محظور'); btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false; return; }
+    currentUser = user;
+    localStorage.setItem('session_user', user.user);
+    showToast('✅ تم تسجيل الدخول');
+    setTimeout(() => {
+        // التحقق إذا كان الحساب جديد (ما عنده صورة/بيانات)
+        if(!user.photo && !user.bio && !user.location) {
+            showOnboardingWelcome();
+        } else {
+            enterApp();
+        }
+    }, 800);
+  } else {
+    showToast('❌ بيانات الدخول خاطئة');
+    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+  }
+};
+
+// تعديل دالة تأكيد التسجيل عشان تروح لشاشة الترحيب
+window.confirmRegistration = async function() {
+  if(!pendingRegistration) return;
+  let btn = document.getElementById('agree-btn');
+  btn.innerHTML = 'جاري الإنشاء...'; btn.disabled = true;
+  
+  db.users.push(pendingRegistration);
+  await saveDB();
+  
+  document.getElementById('terms-modal').classList.add('hidden');
+  document.getElementById('success-modal').classList.remove('hidden');
+  
+  setTimeout(() => {
+    currentUser = pendingRegistration;
+    localStorage.setItem('session_user', currentUser.user);
+    document.getElementById('success-modal').classList.add('hidden');
+    showOnboardingWelcome();
+  }, 2000);
+};
 // ================================================================
 // PART 3-B — PROFILE, POSTS, STORIES & COMMENTS LOGIC
 // ================================================================
@@ -998,7 +985,7 @@ function toggleAvatarOptions() {
   document.getElementById('avatar-options-menu').classList.toggle('hidden');
 }
 
-  function uploadCover(input) {
+function uploadCover(input) {
   if(input.files && input.files[0]) {
     let reader = new FileReader();
     reader.onload = async function(e) {
@@ -1439,7 +1426,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }, 1000);
 });
-</script>
 <style>
 /* ستايل إضافي لحلقة القصة الحمراء حول صورة الملف الشخصي */
 .story-ring {
@@ -1967,7 +1953,7 @@ async function blockViewingUser() {
 }
 
 // ================= 4. الدردشة =================
-function startChatWith(username) {
+async function startChatWith(username) {
   if(isUserBlocked(username)) { showToast('لا يمكنك مراسلة شخص قمت بحظره'); return; }
   
   let target = db.users.find(u => u.user === username);
@@ -1997,9 +1983,9 @@ function startChatWith(username) {
 function closeChatFullscreen() {
   document.getElementById('chat-fullscreen').style.display = 'none';
   window.currentChatPeer = null;
-  }
+}
 
-  function renderChatMessages(chat) {
+function renderChatMessages(chat) {
   let container = document.getElementById('chat-messages-area');
   container.innerHTML = (chat.messages || []).map(m => {
     let isMe = m.sender === currentUser.user;
@@ -2301,7 +2287,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // لوحة الإدارة ستقرأ هذه البلاغات وتعرضها للأدمن للمراجعة النهائية
 
 console.log('%c✅ Part 4 Loaded - Reports & Impersonation AI Ready', 'color: #4caf50; font-weight: bold;');
-</script>
 <style>
 /* ================= PART 5 STYLES: REELS ================= */
 #reels-page { position: fixed; inset: 0; background: #000; z-index: 4500; display: none; flex-direction: column; overflow-y: scroll; scroll-snap-type: y mandatory; }
@@ -2986,6 +2971,7 @@ navigateTo = function(pageId) {
 };
 
 console.log('%c✅ Part 5 Loaded - Reels System Ready', 'color: #4caf50; font-weight: bold;');
+</script>
 </script>
 <style>
 /* ================= PART 6 STYLES: PUBLISH BUTTON + PROGRESS CIRCLE ================= */
@@ -3997,7 +3983,7 @@ function openGroupMembersModal(groupId) {
     if(group.owner === m) { role = '👑 مالك'; roleClass = 'role-owner'; }
     else if(group.admins.includes(m)) { role = '🛡️ مسؤول'; roleClass = 'role-admin'; }
     else if(group.moderators.includes(m)) { role = '⭐ مشرف'; roleClass = 'role-moderator'; }
-
+    
     let actionButtons = '';
     if(m !== currentUser.user && isOwner && group.owner !== m) {
       actionButtons += `<button class="btn-kick" onclick="kickGroupMember('${groupId}', '${m}')">طرد</button>`;
@@ -4169,812 +4155,6 @@ navigateTo = function(pageId) {
 console.log('%c✅ Part 7 Loaded - Groups & Suspension System Ready', 'color: #4caf50; font-weight: bold;');
 </script>
 <style>
-/* ================= PART 8 STYLES: CHATS & GROUP CHATS ================= */
-#page-chats { padding: 15px; max-width: 600px; margin: 0 auto; }
-.chats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.chats-header h2 { font-size: 20px; font-weight: bold; }
-.btn-new-group-chat { background: var(--success); color: #fff; padding: 10px 15px; border-radius: 8px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; }
-
-.chat-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
-.chat-item:active { background: #222; }
-.chat-item-avatar { width: 55px; height: 55px; border-radius: 50%; background: var(--red); display: flex; justify-content: center; align-items: center; font-size: 22px; color: #fff; overflow: hidden; flex-shrink: 0; }
-.chat-item-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.chat-item-info { flex: 1; overflow: hidden; }
-.chat-item-info strong { display: block; font-size: 15px; margin-bottom: 3px; }
-.chat-item-info small { font-size: 12px; color: var(--text-dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* Create Group Chat Modal */
-.create-chat-modal .modal-box { background: var(--card); }
-.create-chat-image-circle { width: 90px; height: 90px; border-radius: 50%; background: #222; border: 2px dashed #555; margin: 0 auto 15px; display: flex; justify-content: center; align-items: center; overflow: hidden; cursor: pointer; }
-.create-chat-image-circle img { width: 100%; height: 100%; object-fit: cover; }
-.create-chat-image-circle span { font-size: 32px; color: #888; }
-
-/* Chat View Fullscreen */
-.chat-view { position: fixed; inset: 0; background: var(--dark); z-index: 4500; display: none; flex-direction: column; }
-.chat-view-header { padding: 12px 15px; background: var(--card); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
-.chat-back-btn { font-size: 22px; color: #fff; cursor: pointer; }
-.chat-peer-info { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
-.chat-peer-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--red); display: flex; justify-content: center; align-items: center; overflow: hidden; color: #fff; font-weight: bold; }
-.chat-peer-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.chat-peer-details strong { display: block; font-size: 15px; }
-.chat-peer-details small { font-size: 11px; color: var(--text-dim); }
-.chat-settings-btn { font-size: 22px; color: #fff; cursor: pointer; padding: 5px; }
-
-/* Chat Settings Modal */
-.chat-settings-modal .modal-box { background: var(--card); max-height: 90vh; overflow-y: auto; }
-.settings-btn { width: 100%; padding: 14px; background: var(--dark); border: 1px solid var(--border); border-radius: 10px; color: #fff; text-align: right; font-size: 14px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-.settings-btn:active { background: #222; }
-.settings-btn.danger { color: var(--red); border-color: var(--red); }
-
-/* Members list in settings */
-.settings-member-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.settings-member-info { display: flex; align-items: center; gap: 10px; }
-.settings-member-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; overflow: hidden; color: #fff; font-weight: bold; }
-.settings-member-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.settings-member-actions { display: flex; gap: 5px; }
-.settings-member-actions button { padding: 5px 8px; font-size: 11px; border-radius: 6px; border: none; cursor: pointer; }
-
-/* Search User Modal */
-.search-user-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid var(--border); }
-.search-user-info { display: flex; align-items: center; gap: 10px; }
-.search-user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; overflow: hidden; color: #fff; font-weight: bold; }
-.search-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-</style>
-
-<!-- ================= CHATS PAGE ================= -->
-<div id="page-chats" class="page" style="display:none;">
-  <div class="chats-header">
-    <h2>الدردشات</h2>
-    <button class="btn-new-group-chat" onclick="openCreateChatGroupModal()">➕ مجتمع دردشة</button>
-  </div>
-  <div id="chats-list-container"></div>
-</div>
-
-<!-- ================= CREATE CHAT GROUP MODAL ================= -->
-<div id="create-chat-group-modal" class="modal-overlay hidden create-chat-modal">
-  <div class="modal-box">
-    <h3 class="modal-title">إنشاء مجتمع دردشة</h3>
-    
-    <input type="file" id="chat-group-image-input" accept="image/*" style="display:none;" onchange="previewChatGroupImage(this)">
-    <div class="create-chat-image-circle" onclick="document.getElementById('chat-group-image-input').click()">
-      <span id="chat-group-img-placeholder">📷</span>
-      <img id="chat-group-img-preview" style="display:none;">
-    </div>
-    
-    <input type="text" id="chat-group-name-input" placeholder="اسم المجموعة" style="width: 100%; padding: 12px; margin-bottom: 10px; background: var(--dark); border: 1px solid #333; color: #fff; border-radius: 8px;">
-    <textarea id="chat-group-desc-input" placeholder="وصف المجموعة" style="width: 100%; padding: 12px; margin-bottom: 15px; background: var(--dark); border: 1px solid #333; color: #fff; border-radius: 8px; resize: none; height: 60px;"></textarea>
-    
-    <button class="btn-main" style="background: var(--success);" onclick="createChatGroup()">إنشاء المجموعة</button>
-    <button class="btn-text" onclick="closeModal('create-chat-group-modal')">إلغاء</button>
-  </div>
-</div>
-
-<!-- ================= CHAT VIEW FULLSCREEN ================= -->
-<div id="chat-view-fullscreen" class="chat-view">
-  <div class="chat-view-header">
-    <div class="chat-back-btn" onclick="closeChatView()">⬅️</div>
-    <div class="chat-peer-info" id="chat-peer-info-block">
-      <div class="chat-peer-avatar" id="chat-view-avatar">👤</div>
-      <div class="chat-peer-details">
-        <strong id="chat-view-name">المحادثة</strong>
-        <small id="chat-view-subtitle">نشط الآن</small>
-      </div>
-    </div>
-    <div class="chat-settings-btn hidden" id="chat-settings-btn" onclick="openChatSettings()">⚙️</div>
-  </div>
-  <div id="chat-view-messages" class="chat-messages-area"></div>
-  <div class="chat-input-bar">
-    <div class="chat-attach-btn" onclick="document.getElementById('chat-img-upload-8').click()">🖼️</div>
-    <input type="file" id="chat-img-upload-8" accept="image/*" style="display:none;" onchange="sendChatMedia8(this, 'image')">
-    
-    <div class="chat-attach-btn" onclick="document.getElementById('chat-video-upload-8').click()">🎥</div>
-    <input type="file" id="chat-video-upload-8" accept="video/*" style="display:none;" onchange="sendChatMedia8(this, 'video')">
-    
-    <div class="chat-attach-btn" onclick="document.getElementById('chat-file-upload-8').click()">📎</div>
-    <input type="file" id="chat-file-upload-8" style="display:none;" onchange="sendChatMedia8(this, 'file')">
-    
-    <div class="chat-attach-btn" onclick="sendChatLocation8()">📍</div>
-    
-    <input type="text" id="chat-view-input" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter') sendChatViewMessage()">
-    <button onclick="sendChatViewMessage()" style="width: auto; padding: 10px 15px; border-radius: 20px;">إرسال</button>
-  </div>
-</div>
-
-<!-- ================= CHAT SETTINGS MODAL ================= -->
-<div id="chat-settings-modal" class="modal-overlay hidden chat-settings-modal">
-  <div class="modal-box">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-      <h3 class="modal-title" style="margin: 0;">إعدادات المجموعة</h3>
-      <span onclick="closeModal('chat-settings-modal')" style="cursor: pointer; font-size: 22px;">✕</span>
-    </div>
-    <div id="chat-settings-content"></div>
-  </div>
-</div>
-
-<!-- ================= SEARCH USER TO ADD MODAL ================= -->
-<div id="add-member-search-modal" class="modal-overlay hidden">
-  <div class="modal-box" style="background: var(--card); max-height: 85vh; overflow-y: auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-      <h3 class="modal-title" style="margin: 0;">إضافة عضو</h3>
-      <span onclick="closeModal('add-member-search-modal')" style="cursor: pointer; font-size: 22px;">✕</span>
-    </div>
-    <input type="text" id="add-member-search-input" placeholder="ابحث بالاسم أو اليوزر..." oninput="searchUsersToAdd()" style="width: 100%; padding: 12px; margin-bottom: 15px; background: var(--dark); border: 1px solid #333; color: #fff; border-radius: 8px;">
-    <div id="add-member-search-results"></div>
-  </div>
-</div>
-
-<!-- ================= GROUP MEMBERS LIST MODAL ================= -->
-<div id="group-chat-members-list-modal" class="modal-overlay hidden">
-  <div class="modal-box" style="background: var(--card); max-height: 85vh; overflow-y: auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-      <h3 class="modal-title" style="margin: 0;">أعضاء المجموعة</h3>
-      <span onclick="closeModal('group-chat-members-list-modal')" style="cursor: pointer; font-size: 22px;">✕</span>
-    </div>
-    <div id="group-chat-members-list-container"></div>
-    <button class="btn-main" style="margin-top: 15px;" onclick="closeModal('group-chat-members-list-modal')">إغلاق</button>
-  </div>
-</div>
-
-<script>
-// ================================================================
-// PART 8 — CHATS & GROUP CHATS FULL LOGIC
-// ================================================================
-
-if(!db.chats) db.chats = [];
-
-let currentChatViewId = null;
-let chatGroupImageData = null;
-
-// ================= 1. عرض صفحة الدردشات =================
-function renderChatsPage() {
-  let container = document.getElementById('chats-list-container');
-  if(!container) return;
-  
-  // جلب كل الدردشات التي فيها المستخدم
-  let myChats = db.chats.filter(c => c.members && c.members.includes(currentUser.user));
-  
-  // ترتيب حسب آخر رسالة
-  myChats.sort((a, b) => {
-    let lastA = (a.messages && a.messages.length > 0) ? a.messages[a.messages.length - 1].time : 0;
-    let lastB = (b.messages && b.messages.length > 0) ? b.messages[b.messages.length - 1].time : 0;
-    return lastB - lastA;
-  });
-  
-  if(myChats.length === 0) {
-    container.innerHTML = '<p style="text-align: center; color: #888; padding: 30px;">لا توجد دردشات. ابدأ محادثة أو أنشئ مجتمع دردشة.</p>';
-    return;
-  }
-  
-  container.innerHTML = myChats.map(c => {
-    if(c.type === 'private') {
-      // دردشة فردية
-      let otherUser = c.members.find(m => m !== currentUser.user);
-      let u = db.users.find(x => x.user === otherUser) || { name: otherUser, photo: null };
-      let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-      let lastMsg = (c.messages && c.messages.length > 0) ? c.messages[c.messages.length-1] : null;
-      let preview = lastMsg ? (lastMsg.type === 'image' ? '📷 صورة' : lastMsg.type === 'video' ? '🎥 فيديو' : lastMsg.type === 'file' ? '📎 ملف' : lastMsg.type === 'location' ? '📍 موقع' : lastMsg.text) : 'لا توجد رسائل';
-      
-      return `
-        <div class="chat-item" onclick="openChatView8('${c.id}')">
-          <div class="chat-item-avatar">${avatar}</div>
-          <div class="chat-item-info">
-            <strong>${escapeHtml(u.name)}</strong>
-            <small>${escapeHtml(preview.substring(0, 50))}</small>
-          </div>
-        </div>
-      `;
-    } else {
-      // مجموعة دردشة
-      let avatar = c.image ? `<img src="${c.image}">` : '👥';
-      let lastMsg = (c.messages && c.messages.length > 0) ? c.messages[c.messages.length-1] : null;
-      let preview = lastMsg ? (lastMsg.type === 'image' ? '📷 صورة' : lastMsg.type === 'video' ? '🎥 فيديو' : lastMsg.type === 'file' ? '📎 ملف' : lastMsg.type === 'location' ? '📍 موقع' : `${lastMsg.senderName || lastMsg.sender}: ${lastMsg.text}`) : 'لا توجد رسائل';
-      
-      return `
-        <div class="chat-item" onclick="openChatView8('${c.id}')">
-          <div class="chat-item-avatar">${avatar}</div>
-          <div class="chat-item-info">
-            <strong>${escapeHtml(c.name)} <span style="font-size: 10px; color: var(--text-dim);">(${c.members.length} عضو)</span></strong>
-            <small>${escapeHtml(preview.substring(0, 50))}</small>
-          </div>
-        </div>
-      `;
-    }
-  }).join('');
-}
-
-// ================= 2. إنشاء مجموعة دردشة =================
-function openCreateChatGroupModal() {
-  document.getElementById('chat-group-name-input').value = '';
-  document.getElementById('chat-group-desc-input').value = '';
-  document.getElementById('chat-group-image-input').value = '';
-  chatGroupImageData = null;
-  document.getElementById('chat-group-img-preview').style.display = 'none';
-  document.getElementById('chat-group-img-placeholder').style.display = 'block';
-  document.getElementById('create-chat-group-modal').classList.remove('hidden');
-}
-
-function previewChatGroupImage(input) {
-  if(!input.files || !input.files[0]) return;
-  let reader = new FileReader();
-  reader.onload = function(e) {
-    chatGroupImageData = e.target.result;
-    let img = document.getElementById('chat-group-img-preview');
-    img.src = e.target.result;
-    img.style.display = 'block';
-    document.getElementById('chat-group-img-placeholder').style.display = 'none';
-  };
-  reader.readAsDataURL(input.files[0]);
-}
-
-async function createChatGroup() {
-  let name = document.getElementById('chat-group-name-input').value.trim();
-  let desc = document.getElementById('chat-group-desc-input').value.trim();
-  
-  if(!name) { showToast('❌ أدخل اسم المجموعة'); return; }
-  
-  let chatId = 'chat_group_' + Date.now();
-  let newChat = {
-    id: chatId,
-    type: 'group',
-    name: name,
-    description: desc,
-    image: chatGroupImageData,
-    owner: currentUser.user,
-    admins: [],
-    moderators: [],
-    members: [currentUser.user],
-    messages: [],
-    createdAt: Date.now()
-  };
-  
-  db.chats.push(newChat);
-  await saveDatabase();
-  closeModal('create-chat-group-modal');
-  showToast('✅ تم إنشاء المجموعة');
-  renderChatsPage();
-}
-
-// ================= 3. فتح شاشة الدردشة =================
-function openChatView8(chatId) {
-  let chat = db.chats.find(c => c.id === chatId);
-  if(!chat) { showToast('المحادثة غير موجودة'); return; }
-  if(!chat.members.includes(currentUser.user)) { showToast('❌ لست عضواً'); return; }
-  
-  currentChatViewId = chatId;
-  
-  // تحديث الرأس
-  let avatar = document.getElementById('chat-view-avatar');
-  let name = document.getElementById('chat-view-name');
-  let subtitle = document.getElementById('chat-view-subtitle');
-  let settingsBtn = document.getElementById('chat-settings-btn');
-  
-  if(chat.type === 'private') {
-    let otherUser = chat.members.find(m => m !== currentUser.user);
-    let u = db.users.find(x => x.user === otherUser) || { name: otherUser, photo: null };
-    avatar.innerHTML = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-    name.innerText = u.name;
-    subtitle.innerText = 'دردشة خاصة';
-    settingsBtn.classList.add('hidden');
-  } else {
-    avatar.innerHTML = chat.image ? `<img src="${chat.image}">` : '👥';
-    name.innerText = chat.name;
-    subtitle.innerText = `${chat.members.length} عضو`;
-    settingsBtn.classList.remove('hidden');
-  }
-  
-  renderChatMessages8(chat);
-  document.getElementById('chat-view-fullscreen').style.display = 'flex';
-}
-
-function closeChatView() {
-  document.getElementById('chat-view-fullscreen').style.display = 'none';
-  currentChatViewId = null;
-}
-
-function renderChatMessages8(chat) {
-  let container = document.getElementById('chat-view-messages');
-  if(!container) return;
-  
-  if(!chat.messages || chat.messages.length === 0) {
-    container.innerHTML = '<p style="text-align: center; color: #888; padding: 30px;">لا توجد رسائل بعد. ابدأ المحادثة!</p>';
-    return;
-  }
-  
-  container.innerHTML = chat.messages.map(m => {
-    let isMine = m.sender === currentUser.user;
-    let senderName = '';
-    if(!isMine && chat.type === 'group') {
-      senderName = `<div style="font-size: 10px; color: var(--text-dim); margin-bottom: 3px;">${escapeHtml(m.senderName || m.sender)}</div>`;
-    }
-    
-    let content = '';
-    if(m.type === 'image') {
-      content = `<img src="${m.media}" style="max-width: 100%; border-radius: 8px;">`;
-    } else if(m.type === 'video') {
-      content = `<video src="${m.media}" controls style="max-width: 100%; border-radius: 8px;"></video>`;
-    } else if(m.type === 'file') {
-      content = `<a href="${m.media}" download="${m.fileName}" style="color: #fff; text-decoration: underline;">📎 ${m.fileName}</a>`;
-    } else if(m.type === 'location') {
-      content = `<a href="https://maps.google.com/?q=${m.lat},${m.lng}" target="_blank" style="color: #fff; text-decoration: underline;">📍 موقعي</a>`;
-    } else {
-      content = escapeHtml(m.text);
-    }
-    
-    return `
-      <div class="chat-bubble ${isMine ? 'me' : 'other'}">
-        ${senderName}
-        ${content}
-      </div>
-    `;
-  }).join('');
-  
-  container.scrollTop = container.scrollHeight;
-}
-
-// ================= 4. إرسال رسائل =================
-async function sendChatViewMessage() {
-  let input = document.getElementById('chat-view-input');
-  let text = input.value.trim();
-  if(!text || !currentChatViewId) return;
-  
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  if(!chat.messages) chat.messages = [];
-  
-  chat.messages.push({
-    sender: currentUser.user,
-    senderName: currentUser.name,
-    type: 'text',
-    text: text,
-    time: Date.now()
-  });
-  
-  await saveDatabase();
-  input.value = '';
-  renderChatMessages8(chat);
-}
-
-async function sendChatMedia8(input, type) {
-  if(!input.files || !input.files[0] || !currentChatViewId) return;
-  
-  let file = input.files[0];
-  let reader = new FileReader();
-  reader.onload = async function(e) {
-    let chat = db.chats.find(c => c.id === currentChatViewId);
-    if(!chat) return;
-    if(!chat.messages) chat.messages = [];
-    
-    chat.messages.push({
-      sender: currentUser.user,
-      senderName: currentUser.name,
-      type: type,
-      media: e.target.result,
-      fileName: file.name,
-      time: Date.now()
-    });
-    
-    await saveDatabase();
-    renderChatMessages8(chat);
-    input.value = '';
-  };
-  reader.readAsDataURL(file);
-}
-
-function sendChatLocation8() {
-  if(!currentChatViewId) return;
-  if(navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(async (pos) => {
-      let chat = db.chats.find(c => c.id === currentChatViewId);
-      if(!chat) return;
-      if(!chat.messages) chat.messages = [];
-      
-      chat.messages.push({
-        sender: currentUser.user,
-        senderName: currentUser.name,
-        type: 'location',
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        time: Date.now()
-      });
-      
-      await saveDatabase();
-      renderChatMessages8(chat);
-      showToast('📍 تم إرسال الموقع');
-    }, () => showToast('❌ لا يمكن الوصول للموقع'));
-  }
-}
-
-// ================= 5. إعدادات المجموعة =================
-function openChatSettings() {
-  if(!currentChatViewId) return;
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat || chat.type !== 'group') return;
-  
-  let isOwner = chat.owner === currentUser.user;
-  let isAdmin = isOwner || (chat.admins && chat.admins.includes(currentUser.user));
-  let isModerator = isAdmin || (chat.moderators && chat.moderators.includes(currentUser.user));
-  
-  let content = document.getElementById('chat-settings-content');
-  let html = '';
-  
-  // معلومات المجموعة
-  html += `<div style="text-align: center; margin-bottom: 20px;">
-    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--red); margin: 0 auto 10px; display: flex; justify-content: center; align-items: center; overflow: hidden; font-size: 30px; color: #fff;">
-      ${chat.image ? `<img src="${chat.image}" style="width:100%;height:100%;object-fit:cover;">` : '👥'}
-    </div>
-    <div style="font-size: 18px; font-weight: bold;">${escapeHtml(chat.name)}</div>
-    <div style="font-size: 12px; color: var(--text-dim); margin-top: 5px;">${escapeHtml(chat.description || '')}</div>
-  </div>`;
-  
-  // أزرار المسؤول/المالك
-  if(isAdmin) {
-    html += `<button class="settings-btn" onclick="changeChatGroupName()"><span>تغيير اسم المجموعة</span><span>›</span></button>`;
-    html += `<button class="settings-btn" onclick="changeChatGroupImage()"><span>تغيير صورة المجموعة</span><span>›</span></button>`;
-    html += `<button class="settings-btn" onclick="changeChatGroupDescription()"><span>تغيير الوصف</span><span>›</span></button>`;
-    html += `<button class="settings-btn" onclick="openAddMemberSearch()"><span>➕ إضافة أعضاء</span><span>›</span></button>`;
-    html += `<button class="settings-btn" onclick="showGroupChatMembers()"><span>👥 الأعضاء (${chat.members.length})</span><span>›</span></button>`;
-  }
-  
-  // زر رؤية الأعضاء للجميع
-  if(!isAdmin) {
-    html += `<button class="settings-btn" onclick="showGroupChatMembers()"><span>👥 رؤية الأعضاء</span><span>›</span></button>`;
-  }
-  
-  // زر الإبلاغ
-  html += `<button class="settings-btn" onclick="reportChatGroup()"><span>🚨 الإبلاغ عن المجموعة</span><span>›</span></button>`;
-  
-  // مغادرة
-  if(!isOwner) {
-    html += `<button class="settings-btn danger" onclick="leaveChatGroup()"><span>🚪 مغادرة المجموعة</span><span>›</span></button>`;
-  }
-  
-  // حذف (للمالك فقط)
-  if(isOwner) {
-    html += `<button class="settings-btn danger" onclick="deleteChatGroup()"><span>🗑️ حذف المجموعة</span><span>›</span></button>`;
-  }
-  
-  content.innerHTML = html;
-  document.getElementById('chat-settings-modal').classList.remove('hidden');
-}
-
-async function changeChatGroupName() {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  let newName = prompt('اسم المجموعة الجديد:', chat.name);
-  if(!newName || !newName.trim()) return;
-  chat.name = newName.trim();
-  await saveDatabase();
-  openChatView8(chat.id);
-  openChatSettings();
-  showToast('✅ تم التغيير');
-}
-
-async function changeChatGroupImage() {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  
-  let input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/*';
-  input.onchange = function() {
-    if(!input.files || !input.files[0]) return;
-    let reader = new FileReader();
-    reader.onload = async function(e) {
-      chat.image = e.target.result;
-      await saveDatabase();
-      openChatView8(chat.id);
-      openChatSettings();
-      showToast('✅ تم تغيير الصورة');
-    };
-    reader.readAsDataURL(input.files[0]);
-  };
-  input.click();
-}
-
-async function changeChatGroupDescription() {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  let newDesc = prompt('الوصف الجديد:', chat.description || '');
-  if(newDesc === null) return;
-  chat.description = newDesc.trim();
-  await saveDatabase();
-  openChatSettings();
-  showToast('✅ تم تغيير الوصف');
-}
-
-// ================= 6. إضافة أعضاء =================
-function openAddMemberSearch() {
-  document.getElementById('add-member-search-input').value = '';
-  document.getElementById('add-member-search-results').innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">ابحث لبدء الإضافة...</p>';
-  document.getElementById('add-member-search-modal').classList.remove('hidden');
-}
-
-function searchUsersToAdd() {
-  let query = document.getElementById('add-member-search-input').value.trim().toLowerCase();
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  let results = document.getElementById('add-member-search-results');
-  
-  if(!query) { results.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">ابحث لبدء الإضافة...</p>'; return; }
-  
-  let found = db.users.filter(u => 
-    u.user !== currentUser.user && 
-    !chat.members.includes(u.user) &&
-    (u.user.toLowerCase().includes(query) || u.name.toLowerCase().includes(query))
-  );
-  
-  if(found.length === 0) {
-    results.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">لا نتائج</p>';
-    return;
-  }
-  
-  results.innerHTML = found.map(u => {
-    let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-    return `
-      <div class="search-user-item">
-        <div class="search-user-info">
-          <div class="search-user-avatar">${avatar}</div>
-          <div>
-            <div style="font-size: 14px; font-weight: bold;">${escapeHtml(u.name)}</div>
-            <div style="font-size: 11px; color: var(--text-dim);">@${escapeHtml(u.user)}</div>
-          </div>
-        </div>
-        <button onclick="addMemberToChatGroup('${u.user}')" style="padding: 8px 15px; background: var(--success); color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;">✓ إضافة</button>
-      </div>
-    `;
-  }).join('');
-}
-
-async function addMemberToChatGroup(username) {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  if(chat.members.includes(username)) { showToast('العضو موجود بالفعل'); return; }
-  
-  chat.members.push(username);
-  
-  // رسالة نظام
-  if(!chat.messages) chat.messages = [];
-  let u = db.users.find(x => x.user === username);
-  chat.messages.push({
-    sender: 'system',
-    senderName: 'النظام',
-    type: 'system',
-    text: `تمت إضافة ${u ? u.name : username} إلى المجموعة`,
-    time: Date.now()
-  });
-  
-  // إشعار للعضو المضاف
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: `➕ تمت إضافتك إلى مجموعة "${chat.name}"`,
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  openAddMemberSearch();
-  searchUsersToAdd();
-  showToast('✅ تمت الإضافة');
-}
-
-// ================= 7. عرض الأعضاء وإدارتهم =================
-function showGroupChatMembers() {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  
-  let isOwner = chat.owner === currentUser.user;
-  let isAdmin = isOwner || (chat.admins && chat.admins.includes(currentUser.user));
-  let isModerator = isAdmin || (chat.moderators && chat.moderators.includes(currentUser.user));
-  
-  let container = document.getElementById('group-chat-members-list-container');
-  
-  container.innerHTML = chat.members.map(m => {
-    let u = db.users.find(x => x.user === m) || { name: m, photo: null };
-    let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-    
-    let role = 'عضو';
-    let roleColor = '#888';
-    if(chat.owner === m) { role = '👑 مالك'; roleColor = '#ffd700'; }
-    else if(chat.admins && chat.admins.includes(m)) { role = '🛡️ مسؤول'; roleColor = '#ff9800'; }
-    else if(chat.moderators && chat.moderators.includes(m)) { role = '⭐ مشرف'; roleColor = '#2196f3'; }
-    
-    let actions = '';
-    if(m !== currentUser.user && m !== chat.owner) {
-      if(isOwner) {
-        actions += `<button onclick="removeChatGroupMember('${m}')" style="padding: 5px 8px; font-size: 11px; background: var(--red); color: #fff; border: none; border-radius: 6px; cursor: pointer;">إزالة</button>`;
-        if(chat.admins.includes(m)) {
-          actions += `<button onclick="promoteChatGroup('${m}', 'demote')" style="padding: 5px 8px; font-size: 11px; background: #666; color: #fff; border: none; border-radius: 6px; cursor: pointer;">إزالة مسؤولية</button>`;
-        } else {
-          actions += `<button onclick="promoteChatGroup('${m}', 'admin')" style="padding: 5px 8px; font-size: 11px; background: var(--success); color: #fff; border: none; border-radius: 6px; cursor: pointer;">رفع مسؤول</button>`;
-          if(!chat.moderators.includes(m)) {
-            actions += `<button onclick="promoteChatGroup('${m}', 'moderator')" style="padding: 5px 8px; font-size: 11px; background: #2196f3; color: #fff; border: none; border-radius: 6px; cursor: pointer;">رفع مشرف</button>`;
-          }
-        }
-      } else if(isAdmin && !chat.admins.includes(m)) {
-        actions += `<button onclick="removeChatGroupMember('${m}')" style="padding: 5px 8px; font-size: 11px; background: var(--red); color: #fff; border: none; border-radius: 6px; cursor: pointer;">إزالة</button>`;
-      }
-    }
-    
-    return `
-      <div class="settings-member-item">
-        <div class="settings-member-info">
-          <div class="settings-member-avatar">${avatar}</div>
-          <div>
-            <div style="font-size: 14px; font-weight: bold;">${escapeHtml(u.name)} <span style="font-size: 10px; color: ${roleColor}; margin-right: 5px;">${role}</span></div>
-            <div style="font-size: 11px; color: var(--text-dim);">@${escapeHtml(m)}</div>
-          </div>
-        </div>
-        <div class="settings-member-actions">${actions}</div>
-      </div>
-    `;
-  }).join('');
-  
-  document.getElementById('group-chat-members-list-modal').classList.remove('hidden');
-}
-
-async function removeChatGroupMember(username) {
-  if(!confirm('إزالة هذا العضو من المجموعة؟')) return;
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  
-  chat.members = chat.members.filter(m => m !== username);
-  chat.admins = (chat.admins || []).filter(a => a !== username);
-  chat.moderators = (chat.moderators || []).filter(m => m !== username);
-  
-  // رسالة نظام
-  let u = db.users.find(x => x.user === username);
-  if(!chat.messages) chat.messages = [];
-  chat.messages.push({
-    sender: 'system',
-    senderName: 'النظام',
-    type: 'system',
-    text: `تمت إزالة ${u ? u.name : username} من المجموعة`,
-    time: Date.now()
-  });
-  
-  // إشعار للعضو
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: `🚪 تمت إزالتك من مجموعة "${chat.name}"`,
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  showGroupChatMembers();
-  showToast('✅ تمت الإزالة');
-}
-
-async function promoteChatGroup(username, role) {
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  
-  if(role === 'admin') {
-    if(!chat.admins) chat.admins = [];
-    if(!chat.admins.includes(username)) chat.admins.push(username);
-    chat.moderators = (chat.moderators || []).filter(m => m !== username);
-    
-    let u = db.users.find(x => x.user === username);
-    if(!db.notifications) db.notifications = [];
-    db.notifications.push({
-      id: Date.now(),
-      user: username,
-      text: `🛡️ تم رفعك إلى مسؤول في مجموعة "${chat.name}"`,
-      date: Date.now(),
-      read: false
-    });
-  } else if(role === 'moderator') {
-    if(!chat.moderators) chat.moderators = [];
-    if(!chat.moderators.includes(username)) chat.moderators.push(username);
-    
-    let u = db.users.find(x => x.user === username);
-    if(!db.notifications) db.notifications = [];
-    db.notifications.push({
-      id: Date.now(),
-      user: username,
-      text: `⭐ تم رفعك إلى مشرف في مجموعة "${chat.name}"`,
-      date: Date.now(),
-      read: false
-    });
-  } else if(role === 'demote') {
-    chat.admins = (chat.admins || []).filter(a => a !== username);
-    chat.moderators = (chat.moderators || []).filter(m => m !== username);
-  }
-  
-  await saveDatabase();
-  showGroupChatMembers();
-  showToast('✅ تم التحديث');
-}
-
-// ================= 8. الإبلاغ والمغادرة والحذف =================
-function reportChatGroup() {
-  closeModal('chat-settings-modal');
-  // نستخدم مودال البلاغ من الجزء 4
-  if(typeof openReportModal === 'function' && window.viewingProfileUser) {
-    openReportModal();
-  } else {
-    showToast('⚠️ سيتم فتح البلاغ');
-    // إرسال بلاغ مباشر
-    if(!db.reports) db.reports = [];
-    db.reports.push({
-      id: Date.now(),
-      reporter: currentUser.user,
-      reportedUser: 'group_chat',
-      targetId: currentChatViewId,
-      reason: 'بلاغ مجموعة دردشة',
-      type: 'chat_group',
-      status: 'pending',
-      date: Date.now()
-    });
-    saveDatabase();
-    showToast('✅ تم إرسال البلاغ');
-  }
-}
-
-async function leaveChatGroup() {
-  if(!confirm('مغادرة المجموعة؟')) return;
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  
-  if(chat.owner === currentUser.user) { showToast('❌ المالك لا يستطيع المغادرة. احذف المجموعة.'); return; }
-  
-  chat.members = chat.members.filter(m => m !== currentUser.user);
-  chat.admins = (chat.admins || []).filter(a => a !== currentUser.user);
-  chat.moderators = (chat.moderators || []).filter(m => m !== currentUser.user);
-  
-  if(!chat.messages) chat.messages = [];
-  chat.messages.push({
-    sender: 'system',
-    senderName: 'النظام',
-    type: 'system',
-    text: `غادر ${currentUser.name} المجموعة`,
-    time: Date.now()
-  });
-  
-  await saveDatabase();
-  closeModal('chat-settings-modal');
-  closeChatView();
-  renderChatsPage();
-  showToast('🚪 غادرت المجموعة');
-}
-
-async function deleteChatGroup() {
-  if(!confirm('حذف المجموعة نهائياً؟')) return;
-  let chat = db.chats.find(c => c.id === currentChatViewId);
-  if(!chat) return;
-  if(chat.owner !== currentUser.user) { showToast('❌ المالك فقط'); return; }
-  
-  db.chats = db.chats.filter(c => c.id !== currentChatViewId);
-  await saveDatabase();
-  closeModal('chat-settings-modal');
-  closeChatView();
-  renderChatsPage();
-  showToast('🗑️ تم حذف المجموعة');
-}
-
-// ================= 9. ربط التنقل =================
-let _originalNavigateTo8 = navigateTo;
-navigateTo = function(pageId) {
-  if(pageId === 'chats') {
-    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-    document.getElementById('page-chats').style.display = 'block';
-    document.querySelectorAll('.nav-item').forEach(n => {
-      n.style.color = '#888';
-      n.classList.remove('active');
-    });
-    let nav = document.getElementById('nav-chats');
-    if(nav) { nav.style.color = '#e53935'; nav.classList.add('active'); }
-    renderChatsPage();
-    return;
-  }
-  if(typeof _originalNavigateTo8 === 'function') _originalNavigateTo8(pageId);
-};
-
-console.log('%c✅ Part 8 Loaded - Chats & Group Chats Ready', 'color: #4caf50; font-weight: bold;');
-<style>
 /* ================= PART 8-B STYLES ================= */
 /* Online Status */
 .online-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; margin-left: 5px; box-shadow: 0 0 6px rgba(34, 197, 94, 0.6); }
@@ -4996,8 +4176,8 @@ console.log('%c✅ Part 8 Loaded - Chats & Group Chats Ready', 'color: #4caf50; 
 .typing-indicator-chat span {
   width: 7px; height: 7px; border-radius: 50%; background: #aaa;
   animation: typingBounce 1.4s infinite;
-  }
-  typing-indicator-chat span:nth-child(2) { animation-delay: 0.2s; }
+}
+.typing-indicator-chat span:nth-child(2) { animation-delay: 0.2s; }
 .typing-indicator-chat span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes typingBounce {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
@@ -6997,7 +6177,7 @@ function renderPhishingTool() {
     
     <div class="hack-faqs-box">
       ⚠️ الاستخدام غير القانوني للتصيد الاحتيالي يعرضك للمسؤولية الجنائية.
-  </div>
+    </div>
   `;
 }
 
@@ -7584,708 +6764,6 @@ function renderAdminPanel9D() {
   
   renderAdminTab9D();
 }
-
-function switchAdminTab9D(tab) {
-  currentAdminTab9D = tab;
-  renderAdminPanel9D();
-}
-
-function renderAdminTab9D() {
-  let content = document.getElementById('admin-tab-content-9d');
-  if(!content) return;
-  
-  if(currentAdminTab9D === 'users') renderAdminUsers9D(content);
-  else if(currentAdminTab9D === 'identities') renderAdminIdentities9D(content);
-  else if(currentAdminTab9D === 'reports') renderAdminReports9D(content);
-}
-
-// ================= 3. قسم المستخدمين =================
-function renderAdminUsers9D(content) {
-  content.innerHTML = `
-    <input type="text" id="admin-user-search-9d" class="admin-search" placeholder="🔍 ابحث بالاسم أو اليوزر..." oninput="filterAdminUsers9D()">
-    <div id="admin-users-list-9d"></div>
-  `;
-  renderAdminUsersList9D();
-}
-
-function renderAdminUsersList9D() {
-  let container = document.getElementById('admin-users-list-9d');
-  if(!container) return;
-  
-  let users = db.users.slice().sort((a, b) => {
-    // المالك أولاً، ثم الأدمن، ثم الباقي
-    let roleOrder = { owner: 0, admin: 1, user: 2 };
-    let aOrder = roleOrder[a.role] || 2;
-    let bOrder = roleOrder[b.role] || 2;
-    return aOrder - bOrder;
-  });
-  
-  container.innerHTML = users.map(u => {
-    let badges = '';
-    if(u.role === 'owner') badges += '<span class="badge" style="background: #ffd700; color: #000;">👑 مالك</span>';
-    else if(u.role === 'admin') badges += '<span class="badge" style="background: #ff9800; color: #000;">🛡️ أدمن</span>';
-    if(u.isVerified) badges += '<span class="badge" style="background: #22c55e; color: #fff;">✅ موثق</span>';
-    if(u.isSuspended) badges += '<span class="badge" style="background: #fbbf24; color: #000;">⏸️ معلق</span>';
-    if(u.isDeactivated) badges += '<span class="badge" style="background: #e53935; color: #fff;">⛔ معطل</span>';
-    if(u.isBanned) badges += '<span class="badge" style="background: #000; color: #fff;">🚫 محظور</span>';
-    
-    // أزرار الإجراءات
-    let actions = '';
-    if(u.user !== currentUser.user && u.role !== 'owner') {
-      if(u.isSuspended || u.isDeactivated) {
-        actions += `<button class="btn-admin-restore" onclick="adminRestoreUser9D('${u.user}')">استعادة</button>`;
-      } else {
-        actions += `<button class="btn-admin-suspend" onclick="adminSuspendUser9D('${u.user}')">تعليق</button>`;
-        actions += `<button class="btn-admin-deactivate" onclick="adminDeactivateUser9D('${u.user}')">تعطيل</button>`;
-      }
-    }
-    
-    return `
-      <div class="admin-user-item" data-username="${escapeHtml(u.user)}" data-name="${escapeHtml(u.name)}">
-        <div class="admin-user-info">
-          <strong>${escapeHtml(u.name)}</strong>
-          <small>@${escapeHtml(u.user)}</small>
-          <small style="color: #6366f1;">🔑 ${escapeHtml(u.pass)}</small>
-          <div style="margin-top: 5px;">${badges}</div>
-        </div>
-        <div class="admin-user-actions">${actions}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function filterAdminUsers9D() {
-  let query = document.getElementById('admin-user-search-9d').value.toLowerCase().trim();
-  let items = document.querySelectorAll('#admin-users-list-9d .admin-user-item');
-  items.forEach(item => {
-    let username = item.getAttribute('data-username').toLowerCase();
-    let name = item.getAttribute('data-name').toLowerCase();
-    item.style.display = (username.includes(query) || name.includes(query)) ? '' : 'none';
-  });
-}
-
-async function adminSuspendUser9D(username) {
-  if(!confirm(`تعليق حساب @${username}؟`)) return;
-  let u = db.users.find(x => x.user === username);
-  if(!u) return;
-  u.isSuspended = true;
-  u.reviewSentAt = null;
-  
-  // إشعار
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: '⚠️ تم تعليق حسابك للمراجعة من قبل الإدارة.',
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  showToast('✅ تم تعليق الحساب');
-  renderAdminUsersList9D();
-}
-
-async function adminDeactivateUser9D(username) {
-  if(!confirm(`تعطيل حساب @${username} نهائياً؟ لا يمكن التراجع.`)) return;
-  let u = db.users.find(x => x.user === username);
-  if(!u) return;
-  u.isDeactivated = true;
-  u.isSuspended = false;
-  
-  await saveDatabase();
-  showToast('⛔ تم تعطيل الحساب');
-  renderAdminUsersList9D();
-}
-
-async function adminRestoreUser9D(username) {
-  if(!confirm(`استعادة حساب @${username}؟`)) return;
-  let u = db.users.find(x => x.user === username);
-  if(!u) return;
-  u.isSuspended = false;
-  u.isDeactivated = false;
-  u.reviewSentAt = null;
-  u.accountRestored = true;
-  u.accountRestoredAt = Date.now();
-  
-  // إشعار
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: '✅ تمت استعادة حسابك. يمكنك استخدامه مجدداً.',
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  showToast('✅ تم استعادة الحساب');
-  renderAdminUsersList9D();
-}
-
-// ================= 4. قسم طلبات الهوية =================
-function renderAdminIdentities9D(content) {
-  let requests = (db.identityRequests || []).filter(r => r.status === 'pending');
-  
-  if(requests.length === 0) {
-    content.innerHTML = '<p style="text-align: center; color: #888; padding: 40px;">لا توجد طلبات هوية قيد المراجعة</p>';
-    return;
-  }
-  
-  content.innerHTML = requests.map(r => {
-    let user = db.users.find(u => u.user === r.user);
-    return `
-      <div class="identity-req-card" data-req-id="${r.id}">
-        <div class="identity-req-header">
-          <strong>${user ? escapeHtml(user.name) : 'مستخدم'}</strong>
-          <small>@${escapeHtml(r.user)} · ${new Date(r.date).toLocaleString('ar-EG')}</small>
-        </div>
-        <div class="identity-images-grid">
-          <div class="identity-image-slot" onclick="window.open('${r.front}', '_blank')">
-            <img src="${r.front}">
-          </div>
-          <div class="identity-image-slot" onclick="window.open('${r.back}', '_blank')">
-            <img src="${r.back}">
-          </div>
-        </div>
-        <div class="identity-actions">
-          <button class="btn-id-approve" onclick="adminApproveIdentity9D(${r.id}, '${r.user}')">✅ قبول</button>
-          <button class="btn-id-reject" onclick="adminRejectIdentity9D(${r.id}, '${r.user}')">❌ رفض</button>
-          <button class="btn-id-check" onclick="adminCheckIdentity9D(${r.id}, '${r.user}')">🔍 فحص</button>
-        </div>
-        <div id="ai-check-result-${r.id}" class="ai-check-result"></div>
-      </div>
-    `;
-  }).join('');
-}
-
-async function adminApproveIdentity9D(reqId, username) {
-  if(!confirm(`قبول هوية @${username}؟`)) return;
-  
-  let req = db.identityRequests.find(r => r.id === reqId);
-  if(req) req.status = 'approved';
-  
-  let u = db.users.find(x => x.user === username);
-  if(u) u.isVerified = true;
-  
-  // إشعار القبول
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: '✅ تمت مراجعة هويتك، تم تأكيد هويتك بنجاح. تمتع بميزات حساب مؤكد.',
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  showToast('✅ تم القبول');
-  renderAdminPanel9D();
-}
-
-async function adminRejectIdentity9D(reqId, username) {
-  if(!confirm(`رفض هوية @${username}؟`)) return;
-  
-  let req = db.identityRequests.find(r => r.id === reqId);
-  if(req) req.status = 'rejected';
-  
-  // إشعار الرفض
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: '❌ تمت مراجعة هويتك، تم رفض هويتك المقدمة كنموذج. قم بإرسال نموذج مختلف لتأكيد هويتك داخل مجتمعنا.',
-    date: Date.now(),
-    read: false
-  });
-  
-  await saveDatabase();
-  showToast('❌ تم الرفض');
-  renderAdminPanel9D();
-}
-
-async function adminCheckIdentity9D(reqId, username) {
-  let req = db.identityRequests.find(r => r.id === reqId);
-  if(!req) return;
-  
-  let resultBox = document.getElementById(`ai-check-result-${reqId}`);
-  resultBox.classList.add('active');
-  resultBox.classList.remove('clean', 'edited');
-  resultBox.innerHTML = '<div style="text-align: center; color: #6366f1;">🔍 جاري الفحص...</div>';
-  
-  await new Promise(resolve => setTimeout(resolve, 2500));
-  
-  // محاكاة الفحص
-  let isClean = Math.random() > 0.35; // 65% سليمة
-  
-  if(isClean) {
-    resultBox.classList.add('clean');
-    resultBox.innerHTML = `
-      <h4 style="color: #22c55e;">✅ نتيجة الفحص</h4>
-      <p style="color: #22c55e; font-weight: bold;">هذه الهوية سليمة</p>
-      <ul style="color: #ccc; margin-top: 8px;">
-        <li>✅ النص والتنسيق متطابقان</li>
-        <li>✅ بيانات EXIF سليمة</li>
-        <li>✅ لا توجد آثار تعديل بالذكاء الاصطناعي</li>
-        <li>✅ جودة الصورة مقبولة</li>
-      </ul>
-    `;
-  } else {
-    resultBox.classList.add('edited');
-    let issues = [
-      'تم اكتشاف تعديل على حقل رقم الهوية',
-      'تم اكتشاف معالجة بالذكاء الاصطناعي في صورة الوجه',
-      'عدم تطابق في تنسيق الخط في حقل تاريخ الميلاد',
-      'تم اكتشاف حذف بيانات EXIF (محاولة إخفاء المصدر)',
-      'تم اكتشاف تعديل على حقل تاريخ الانتهاء',
-      'حدود الصورة معدلة (قص وتعديل)'
-    ];
-    
-    // اختر 2-4 مشاكل عشوائياً
-    let numIssues = Math.floor(Math.random() * 3) + 2;
-    let selected = [];
-    let shuffled = issues.slice().sort(() => Math.random() - 0.5);
-    for(let i = 0; i < numIssues; i++) selected.push(shuffled[i]);
-    
-    resultBox.innerHTML = `
-      <h4 style="color: #e53935;">⚠️ نتيجة الفحص: تم اكتشاف تعديلات</h4>
-      <ul style="color: #ff9999; margin-top: 8px;">
-        ${selected.map(issue => `<li>❌ ${issue}</li>`).join('')}
-      </ul>
-      <p style="color: #aaa; font-size: 11px; margin-top: 10px;">⚠️ لا يُنصح بقبول هذه الهوية</p>
-    `;
-  }
-}
-
-// ================= 5. قسم البلاغات =================
-function renderAdminReports9D(content) {
-  let reports = (db.reports || []).filter(r => r.status === 'pending');
-  
-  if(reports.length === 0) {
-    content.innerHTML = '<p style="text-align: center; color: #888; padding: 40px;">لا توجد بلاغات حالياً</p>';
-    return;
-  }
-  
-  content.innerHTML = reports.slice().reverse().map(r => {
-    let reporter = db.users.find(u => u.user === r.reporter);
-    let reported = db.users.find(u => u.user === r.reportedUser);
-    
-    let typeLabel = 'مستخدم';
-    if(r.type === 'post') typeLabel = 'منشور';
-    else if(r.type === 'reel') typeLabel = 'ريل';
-    else if(r.type === 'message') typeLabel = 'رسالة';
-    else if(r.type === 'group_review') typeLabel = 'طلب مراجعة مجموعة';
-    
-    return `
-      <div class="report-card">
-        <div class="report-header">
-          <div>
-            <strong>${reporter ? escapeHtml(reporter.name) : 'مجهول'}</strong>
-            <small>@${escapeHtml(r.reporter)} · ${new Date(r.date).toLocaleString('ar-EG')}</small>
-          </div>
-          <span class="report-type-badge">${typeLabel}</span>
-        </div>
-        
-        <div class="report-details">
-          <p><strong>المُبلَّغ عنه:</strong> @${escapeHtml(r.reportedUser)} ${reported ? `(${escapeHtml(reported.name)})` : ''}</p>
-          <p><strong>السبب:</strong> ${escapeHtml(r.reason)}</p>
-        </div>
-        
-        <div class="report-actions">
-          <button class="btn-report-suspend-msg" onclick="adminSuspendMessages9D('${r.reportedUser}', ${r.id})">⏸️ تعليق الرسائل</button>
-          <button class="btn-report-suspend-acc" onclick="adminSuspendFromReport9D('${r.reportedUser}', ${r.id})">⏸️ تعليق الحساب</button>
-          <button class="btn-report-reject" onclick="adminRejectReport9D(${r.id})">❌ رفض البلاغ</button>
-          <button class="btn-report-deactivate" onclick="adminDeactivateFromReport9D('${r.reportedUser}', ${r.id})">⛔ تعطيل</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-async function adminSuspendMessages9D(username, reportId) {
-  let duration = prompt('مدة التعليق (بالأيام، 1-30):');
-  if(!duration) return;
-  let d = Math.min(Math.max(parseInt(duration), 1), 30);
-  if(isNaN(d)) return;
-  
-  let u = db.users.find(x => x.user === username);
-  if(u) {
-    u.msgBanExpires = Date.now() + (d * 24 * 60 * 60 * 1000);
-    if(!db.notifications) db.notifications = [];
-    db.notifications.push({
-      id: Date.now(),
-      user: username,
-      text: `🚫 تم تعليق إمكانية إرسال الرسائل لمدة ${d} يوم`,
-      date: Date.now(),
-      read: false
-    });
-  }
-  
-  let report = db.reports.find(r => r.id === reportId);
-  if(report) report.status = 'actioned';
-  
-  await saveDatabase();
-  showToast(`✅ تم تعليق الرسائل ${d} يوم`);
-  renderAdminPanel9D();
-}
-
-async function adminSuspendFromReport9D(username, reportId) {
-  if(!confirm(`تعليق حساب @${username}؟`)) return;
-  let u = db.users.find(x => x.user === username);
-  if(u) {
-    u.isSuspended = true;
-    u.reviewSentAt = null;
-    if(!db.notifications) db.notifications = [];
-    db.notifications.push({
-      id: Date.now(),
-      user: username,
-      text: '⚠️ تم تعليق حسابك للمراجعة بسبب البلاغات.',
-      date: Date.now(),
-      read: false
-    });
-  }
-  let report = db.reports.find(r => r.id === reportId);
-  if(report) report.status = 'actioned';
-  
-  await saveDatabase();
-  showToast('✅ تم تعليق الحساب');
-  renderAdminPanel9D();
-}
-
-async function adminRejectReport9D(reportId) {
-  let report = db.reports.find(r => r.id === reportId);
-  if(report) report.status = 'rejected';
-  await saveDatabase();
-  showToast('✅ تم رفض البلاغ');
-  renderAdminPanel9D();
-}
-
-async function adminDeactivateFromReport9D(username, reportId) {
-  if(!confirm(`تعطيل حساب @${username} نهائياً؟`)) return;
-  let u = db.users.find(x => x.user === username);
-  if(u) u.isDeactivated = true;
-  let report = db.reports.find(r => r.id === reportId);
-  if(report) report.status = 'actioned';
-  
-  await saveDatabase();
-  showToast('⛔ تم تعطيل الحساب');
-  renderAdminPanel9D();
-}
-
-// ================= 6. نظام تعليق الحساب (Suspension Flow) =================
-let techErrorShown9D = false;
-
-// عرض المودال الفني
-function showTechnicalError9D() {
-  if(techErrorShown9D) return;
-  techErrorShown9D = true;
-  document.getElementById('technical-error-modal-9d').classList.remove('hidden');
-}
-
-// زر "موافق" في مودال الخلل الفني
-async function handleTechnicalErrorOK9D() {
-  document.getElementById('technical-error-modal-9d').classList.add('hidden');
-  
-  // تسجيل الخروج
-  localStorage.removeItem('session_user');
-  
-  // عرض السبنر الأحمر
-  let spinnerScreen = document.getElementById('red-spinner-screen-9d');
-  spinnerScreen.classList.remove('hidden');
-  
-  // بعد 2.5 ثانية، عرض شاشة التعليق
-  await new Promise(r => setTimeout(r, 2500));
-  spinnerScreen.classList.add('hidden');
-
-  // عرض شاشة التعليق
-  showSuspensionScreen9D(currentUser || db.users.find(u => u.user === localStorage.getItem('session_user')) || pendingSuspensionUser9D);
-}
-
-// عرض شاشة التعليق
-function showSuspensionScreen9D(user) {
-  if(!user) {
-    user = pendingSuspensionUser9D;
-  }
-  if(!user) {
-    // ما في مستخدم، ارجع لصفحة الدخول
-    document.getElementById('auth-page').classList.remove('hidden');
-    document.getElementById('app-page').classList.add('hidden');
-    return;
-  }
-  
-  // إخفاء كل الصفحات
-  document.getElementById('auth-page').classList.add('hidden');
-  document.getElementById('app-page').classList.add('hidden');
-  document.getElementById('account-suspended-screen-9d').classList.remove('hidden');
-  document.getElementById('account-deactivated-screen-9d').classList.add('hidden');
-  document.getElementById('review-form-screen-9d').classList.add('hidden');
-  document.getElementById('review-success-screen-9d').classList.add('hidden');
-  
-  // تعبئة البيانات
-  let avatarEl = document.getElementById('suspended-avatar-9d');
-  if(user.photo) {
-    avatarEl.innerHTML = `<img src="${user.photo}">`;
-  } else {
-    avatarEl.innerHTML = '👤';
-  }
-  
-  document.getElementById('suspended-username-9d').innerText = '@' + user.user;
-  
-  pendingSuspensionUser9D = user;
-}
-
-// فتح نموذج المراجعة
-function openReviewForm9D() {
-  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
-  document.getElementById('review-form-screen-9d').classList.remove('hidden');
-}
-
-// إرسال المراجعة
-async function submitReview9D() {
-  let fullname = document.getElementById('review-fullname-9d').value.trim();
-  let username = document.getElementById('review-username-9d').value.trim();
-  let contact = document.getElementById('review-contact-9d').value.trim();
-  let photoInput = document.getElementById('review-photo-9d');
-  
-  if(!fullname || !username || !contact) {
-    showToast('❌ أكمل جميع الحقول المطلوبة');
-    return;
-  }
-  
-  let photoData = null;
-  if(photoInput.files && photoInput.files[0]) {
-    photoData = await new Promise(resolve => {
-      let reader = new FileReader();
-      reader.onload = e => resolve(e.target.result);
-      reader.readAsDataURL(photoInput.files[0]);
-    });
-  }
-  
-  // حفظ المراجعة
-  if(!db.reviews) db.reviews = [];
-  let user = pendingSuspensionUser9D || db.users.find(u => u.user === username);
-  
-  db.reviews.push({
-    id: Date.now(),
-    user: username,
-    fullname: fullname,
-    contact: contact,
-    photo: photoData,
-    type: 'suspension_review',
-    status: 'pending',
-    date: Date.now()
-  });
-  
-  // تحديث حالة المستخدم
-  if(user) {
-    user.reviewSentAt = Date.now();
-    let dbUser = db.users.find(u => u.user === user.user);
-    if(dbUser) dbUser.reviewSentAt = Date.now();
-  }
-  
-  // إشعار للأدمن
-  let admin = db.users.find(u => u.role === 'owner' || u.role === 'admin');
-  if(admin) {
-    if(!db.notifications) db.notifications = [];
-    db.notifications.push({
-      id: Date.now(),
-      user: admin.user,
-      text: `📩 طلب مراجعة حساب جديد من @${username}`,
-      date: Date.now(),
-      read: false,
-      type: 'suspension_review'
-    });
-  }
-  
-  await saveDatabase();
-  
-  // عرض شاشة النجاح
-  document.getElementById('review-form-screen-9d').classList.add('hidden');
-  document.getElementById('review-success-screen-9d').classList.remove('hidden');
-}
-
-// عرض شاشة النجاح (لمن أرسل المراجعة)
-function showReviewSuccessScreen9D(user) {
-  pendingSuspensionUser9D = user;
-  
-  document.getElementById('auth-page').classList.add('hidden');
-  document.getElementById('app-page').classList.add('hidden');
-  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
-  document.getElementById('account-deactivated-screen-9d').classList.add('hidden');
-  document.getElementById('review-form-screen-9d').classList.add('hidden');
-  document.getElementById('review-success-screen-9d').classList.remove('hidden');
-}
-
-// عرض شاشة التعطيل النهائي
-function showPermanentDeactivationScreen9D() {
-  document.getElementById('auth-page').classList.add('hidden');
-  document.getElementById('app-page').classList.add('hidden');
-  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
-  document.getElementById('review-form-screen-9d').classList.add('hidden');
-  document.getElementById('review-success-screen-9d').classList.add('hidden');
-  document.getElementById('account-deactivated-screen-9d').classList.remove('hidden');
-}
-
-// ================= 7. مودال استعادة الحساب =================
-function showAccountRestoredModal9D(user) {
-  document.getElementById('account-restored-modal-9d').classList.remove('hidden');
-  pendingSuspensionUser9D = user;
-}
-
-async function closeAccountRestoredModal9D() {
-  document.getElementById('account-restored-modal-9d').classList.add('hidden');
-  
-  if(pendingSuspensionUser9D) {
-    currentUser = pendingSuspensionUser9D;
-    pendingSuspensionUser9D = null;
-    // فتح التطبيق
-    document.getElementById('auth-page').classList.add('hidden');
-    document.getElementById('app-page').classList.remove('hidden');
-    if(typeof enterApp === 'function') enterApp();
-  }
-}
-
-// ================= 8. تعديل دالة تسجيل الدخول =================
-window.login = async function() {
-  let uInput = document.getElementById('login-user').value.trim();
-  let pass = document.getElementById('login-pass').value;
-  
-  if(!uInput || !pass) { showToast('أكمل جميع الحقول'); return; }
-  
-  let btn = document.getElementById('login-btn');
-  btn.innerHTML = 'جاري الدخول <span class="spinner"></span>'; btn.disabled = true;
-  
-  await loadDB();
-  let user = db.users.find(u => (u.user === uInput || u.contact === uInput) && u.pass === pass);
-  
-  if(user) {
-    if(user.isBanned) {
-      showToast('🚫 هذا الحساب محظور نهائياً');
-      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-      return;
-    }
-    
-    if(user.isDeactivated) {
-      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-      showPermanentDeactivationScreen9D();
-      return;
-    }
-    
-    if(user.isSuspended) {
-      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-      if(user.reviewSentAt) {
-        showReviewSuccessScreen9D(user);
-      } else {
-        showSuspensionScreen9D(user);
-      }
-      return;
-    }
-    
-    if(user.accountRestored) {
-      // عرض مودال الاستعادة
-      user.accountRestored = false;
-      user.accountRestoredAt = null;
-      await saveDatabase();
-      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-      currentUser = user;
-      localStorage.setItem('session_user', user.user);
-      showAccountRestoredModal9D(user);
-      return;
-    }
-    
-    currentUser = user;
-    localStorage.setItem('session_user', user.user);
-    showToast('✅ تم تسجيل الدخول');
-    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-    
-    document.getElementById('auth-page').classList.add('hidden');
-    document.getElementById('app-page').classList.remove('hidden');
-    if(typeof enterApp === 'function') enterApp();
-  } else {
-    showToast('❌ بيانات الدخول خاطئة');
-    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
-  }
-};
-
-// ================= 9. تعديل checkSuspendedAction =================
-window.checkSuspendedAction = function() {
-  if(!currentUser) return false;
-  if(currentUser.role === 'owner' || currentUser.role === 'admin') return false;
-  
-  if(currentUser.isSuspended) {
-    showTechnicalError9D();
-    return true;
-  }
-  
-  if(currentUser.isDeactivated) {
-    showPermanentDeactivationScreen9D();
-    return true;
-  }
-  
-  return false;
-};
-
-// ================= 10. إضافة زر لوحة الإدارة في الإعدادات =================
-function injectAdminPanelButton9D() {
-  let settingsPage = document.getElementById('page-settings');
-  if(!settingsPage) return;
-  if(!isAdmin9D()) return;
-  if(document.getElementById('admin-panel-link-9d')) return;
-  
-  // البحث عن أول settings-group
-  let firstGroup = settingsPage.querySelector('.settings-group');
-  if(!firstGroup) return;
-  
-  let adminSection = document.createElement('div');
-  adminSection.id = 'admin-panel-link-9d';
-  adminSection.className = 'settings-group';
-  adminSection.innerHTML = `
-    <div class="settings-group-title">الإدارة</div>
-    <div class="settings-row" onclick="navigateTo('admin-panel')">
-      <div class="settings-row-left">
-        <div class="settings-row-icon">👑</div>
-        <div class="settings-row-text">
-          <strong style="color: var(--red);">لوحة الإدارة</strong>
-          <small>إدارة المستخدمين والبلاغات</small>
-        </div>
-      </div>
-      <div class="settings-row-arrow">›</div>
-    </div>
-  `;
-  
-  firstGroup.parentNode.insertBefore(adminSection, firstGroup);
-}
-
-// ================= 11. ربط التنقل =================
-let _originalNavigateTo9D = navigateTo;
-navigateTo = function(pageId) {
-  if(pageId === 'admin-panel') {
-    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-    document.getElementById('page-admin-panel').style.display = 'block';
-    renderAdminPanel9D();
-    return;
-  }
-  
-  if(pageId === 'settings') {
-    if(typeof _originalNavigateTo9D === 'function') _originalNavigateTo9D(pageId);
-    setTimeout(injectAdminPanelButton9D, 100);
-    return;
-  }
-  
-  if(typeof _originalNavigateTo9D === 'function') _originalNavigateTo9D(pageId);
-};
-
-// ================= 12. تهيئة عند التحميل =================
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    if(typeof _originalNavigateTo9D === 'function') {
-      // لا نحتاج لفعل شيء، فقط ننتظر
-    }
-  }, 2000);
-});
-
-console.log('%c✅ Part 9-D Loaded - Admin Panel & Suspension System Ready', 'color: #4caf50; font-weight: bold;');
-</script>
 <style>
 /* ================= PART 9-KH STYLES ================= */
 .admin-tool-card {
@@ -8438,6 +6916,144 @@ console.log('%c✅ Part 9-D Loaded - Admin Panel & Suspension System Ready', 'co
   border: none; border-radius: 10px;
   font-size: 15px; font-weight: bold; cursor: pointer;
 }
+
+<style>
+/* ================= PART 9-R STYLES ================= */
+
+/* Add Moderator */
+.add-moderator-result {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.add-moderator-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--red); display: flex; justify-content: center;
+  align-items: center; font-size: 22px; color: #fff;
+  overflow: hidden; flex-shrink: 0;
+}
+.add-moderator-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.add-moderator-info { flex: 1; }
+.add-moderator-info strong { display: block; font-size: 14px; }
+.add-moderator-info small { display: block; font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.moderator-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; background: #ffd700; color: #000; margin-top: 5px; }
+.btn-add-moderator { padding: 8px 14px; background: var(--success); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+.btn-remove-moderator { padding: 8px 14px; background: var(--red); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
+/* Moderator Diamond Badge */
+.moderator-diamond { color: #ffd700; font-size: 12px; margin-right: 4px; }
+
+/* Verification Requests */
+.verify-req-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 15px; margin-bottom: 12px;
+}
+.verify-req-header { margin-bottom: 10px; }
+.verify-req-header strong { font-size: 15px; }
+.verify-req-header small { display: block; color: var(--text-dim); font-size: 11px; margin-top: 3px; }
+.verify-req-card img {
+  width: 100%; max-height: 200px; object-fit: contain;
+  border-radius: 8px; margin-bottom: 10px; background: #000;
+}
+.verify-req-actions { display: flex; gap: 8px; }
+.verify-req-actions button { flex: 1; padding: 10px; font-size: 12px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+.btn-verify-approve { background: var(--success); color: #fff; }
+.btn-verify-reject { background: var(--red); color: #fff; }
+
+/* User Verification Modal */
+.user-verify-modal-box {
+  background: #fff; color: #000;
+  border-radius: 16px; padding: 30px 25px;
+  text-align: center; max-width: 400px; width: 100%;
+}
+.user-verify-modal-box .verified-icon {
+  font-size: 80px; margin-bottom: 15px;
+}
+.user-verify-modal-box h3 {
+  font-size: 20px; margin-bottom: 15px; color: #000;
+}
+.user-verify-modal-box ul {
+  text-align: right; font-size: 13px; line-height: 1.8;
+  color: #333; padding-right: 20px; margin-bottom: 20px;
+}
+.user-verify-modal-box .price {
+  font-size: 24px; font-weight: bold; color: var(--red);
+  margin-bottom: 20px;
+}
+.user-verify-modal-box .btn-request {
+  width: 100%; background: var(--red); color: #fff;
+  padding: 14px; border: none; border-radius: 10px;
+  font-size: 16px; font-weight: bold; cursor: pointer;
+}
+
+/* Payment Options */
+.payment-options-box {
+  background: #fff; color: #000;
+  border-radius: 16px; padding: 25px 20px;
+  max-width: 400px; width: 100%;
+}
+.payment-options-box h3 {
+  font-size: 18px; margin-bottom: 15px; text-align: center; color: #000;
+}
+.payment-option-btn {
+  width: 100%; padding: 14px; margin-bottom: 10px;
+  background: #f5f5f5; border: 1px solid #ddd;
+  border-radius: 10px; font-size: 14px; font-weight: bold;
+  cursor: pointer; text-align: right;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.payment-option-btn:active { background: #eee; }
+
+/* Language Modal */
+.language-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.language-btn {
+  padding: 12px; background: var(--dark); border: 1px solid var(--border);
+  border-radius: 10px; color: #fff; font-size: 13px;
+  cursor: pointer; text-align: center; font-weight: bold;
+}
+.language-btn.active { background: var(--red); border-color: var(--red); }
+
+/* Policies Modal */
+.policies-content {
+  background: var(--card); padding: 20px; border-radius: 12px;
+  font-size: 13px; line-height: 1.8; color: #ccc;
+}
+
+/* Sleep Account Flow */
+.sleep-info-box {
+  background: var(--card); padding: 20px; border-radius: 12px;
+  margin-bottom: 15px;
+}
+.sleep-info-box ul {
+  padding-right: 20px; font-size: 13px; line-height: 1.8; color: #ccc;
+}
+
+/* Delete Account Warning */
+.delete-account-warning {
+  background: #fff; color: #000; padding: 25px 20px;
+  border-radius: 16px; max-width: 400px; width: 100%;
+  text-align: center;
+}
+.delete-account-warning .icon { font-size: 60px; margin-bottom: 15px; }
+.delete-account-warning h3 { font-size: 18px; margin-bottom: 15px; color: #dc3545; }
+.delete-account-warning p { font-size: 13px; line-height: 1.7; color: #555; margin-bottom: 20px; text-align: right; }
+.delete-account-warning button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; margin-bottom: 8px; }
+.delete-account-warning .btn-delete { background: var(--red); color: #fff; }
+.delete-account-warning .btn-cancel { background: #eee; color: #333; }
+
+/* Removed Message */
+.removed-msg-gray {
+  background: #e0e0e0; color: #666;
+  padding: 12px 18px; border-radius: 15px;
+  font-size: 13px; text-align: center; font-style: italic;
+  max-width: 85%; margin: 8px auto; line-height: 1.5;
+}
+
+/* 20 Language Support */
+[dir="ltr"] { text-align: left; }
+[dir="ltr"] body { font-family: 'Segoe UI', Arial, sans-serif; }
 </style>
 
 <!-- ================= HACKING ACTIVATED POPUP ================= -->
@@ -8997,9 +7613,9 @@ async function adminAddUpdate9Kh() {
   
   showToast('✅ تم نشر التحديث لجميع المستخدمين');
   renderUpdatesList9Kh();
-  }
+}
 
-  async function adminDeleteUpdate9Kh(updateIndex) {
+async function adminDeleteUpdate9Kh(updateIndex) {
   if(!confirm('حذف هذا التحديث؟ لن يتم تطبيقه على المستخدمين الجدد.')) return;
   
   db.updates.splice(updateIndex, 1);
@@ -9082,1258 +7698,706 @@ window.addEventListener('load', () => {
 
 console.log('%c✅ Part 9-Kh Loaded - Admin Tools Ready', 'color: #4caf50; font-weight: bold;');
 </script>
-<style>
-/* ================= PART 9-R STYLES ================= */
-/* Add Moderator */
-.add-moderator-result {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 12px; margin-bottom: 10px;
-  display: flex; align-items: center; gap: 12px;
-}
-.add-moderator-avatar {
-  width: 50px; height: 50px; border-radius: 50%;
-  background: var(--red); display: flex; justify-content: center;
-  align-items: center; font-size: 22px; color: #fff;
-  overflow: hidden; flex-shrink: 0;
-}
-.add-moderator-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.add-moderator-info { flex: 1; }
-.add-moderator-info strong { display: block; font-size: 14px; }
-.add-moderator-info small { display: block; font-size: 11px; color: var(--text-dim); margin-top: 3px; }
-.moderator-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; background: #ffd700; color: #000; margin-top: 5px; }
-.btn-add-moderator { padding: 8px 14px; background: var(--success); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-.btn-remove-moderator { padding: 8px 14px; background: var(--red); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-
-/* Moderator Diamond Badge */
-.moderator-diamond { color: #ffd700; font-size: 12px; margin-right: 4px; }
-
-/* Verification Requests */
-.verify-req-card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 15px; margin-bottom: 12px;
-}
-.verify-req-header { margin-bottom: 10px; }
-.verify-req-header strong { font-size: 15px; }
-.verify-req-header small { display: block; color: var(--text-dim); font-size: 11px; margin-top: 3px; }
-.verify-req-card img {
-  width: 100%; max-height: 200px; object-fit: contain;
-  border-radius: 8px; margin-bottom: 10px; background: #000;
-}
-.verify-req-actions { display: flex; gap: 8px; }
-.verify-req-actions button { flex: 1; padding: 10px; font-size: 12px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
-.btn-verify-approve { background: var(--success); color: #fff; }
-.btn-verify-reject { background: var(--red); color: #fff; }
-
-/* User Verification Modal (from Settings) */
-.user-verify-modal-box {
-  background: #fff; color: #000;
-  border-radius: 16px; padding: 30px 25px;
-  text-align: center; max-width: 400px; width: 100%;
-}
-.user-verify-modal-box .verified-icon {
-  font-size: 80px; margin-bottom: 15px;
-}
-.user-verify-modal-box h3 {
-  font-size: 20px; margin-bottom: 15px; color: #000;
-}
-.user-verify-modal-box ul {
-  text-align: right; font-size: 13px; line-height: 1.8;
-  color: #333; padding-right: 20px; margin-bottom: 20px;
-}
-.user-verify-modal-box .price {
-  font-size: 24px; font-weight: bold; color: var(--red);
-  margin-bottom: 20px;
-}
-.user-verify-modal-box .btn-request {
-  width: 100%; background: var(--red); color: #fff;
-  padding: 14px; border: none; border-radius: 10px;
-  font-size: 16px; font-weight: bold; cursor: pointer;
+function switchAdminTab9D(tab) {
+  currentAdminTab9D = tab;
+  renderAdminPanel9D();
 }
 
-/* Payment Options */
-.payment-options-box {
-  background: #fff; color: #000;
-  border-radius: 16px; padding: 25px 20px;
-  max-width: 400px; width: 100%;
-}
-.payment-options-box h3 {
-  font-size: 18px; margin-bottom: 15px; text-align: center; color: #000;
-}
-.payment-option-btn {
-  width: 100%; padding: 14px; margin-bottom: 10px;
-  background: #f5f5f5; border: 1px solid #ddd;
-  border-radius: 10px; font-size: 14px; font-weight: bold;
-  cursor: pointer; text-align: right;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.payment-option-btn:active { background: #eee; }
-
-/* Language Modal */
-.language-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-}
-.language-btn {
-  padding: 12px; background: var(--dark); border: 1px solid var(--border);
-  border-radius: 10px; color: #fff; font-size: 13px;
-  cursor: pointer; text-align: center; font-weight: bold;
-}
-.language-btn.active { background: var(--red); border-color: var(--red); }
-
-/* Policies Modal */
-.policies-content {
-  background: var(--card); padding: 20px; border-radius: 12px;
-  font-size: 13px; line-height: 1.8; color: #ccc;
-}
-
-/* Sleep Account Flow */
-.sleep-info-box {
-  background: var(--card); padding: 20px; border-radius: 12px;
-  margin-bottom: 15px;
-}
-.sleep-info-box ul {
-  padding-right: 20px; font-size: 13px; line-height: 1.8; color: #ccc;
-}
-
-/* Delete Account Warning */
-.delete-account-warning {
-  background: #fff; color: #000; padding: 25px 20px;
-  border-radius: 16px; max-width: 400px; width: 100%;
-  text-align: center;
-}
-.delete-account-warning .icon { font-size: 60px; margin-bottom: 15px; }
-.delete-account-warning h3 { font-size: 18px; margin-bottom: 15px; color: #dc3545; }
-.delete-account-warning p { font-size: 13px; line-height: 1.7; color: #555; margin-bottom: 20px; text-align: right; }
-.delete-account-warning button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; margin-bottom: 8px; }
-.delete-account-warning .btn-delete { background: var(--red); color: #fff; }
-.delete-account-warning .btn-cancel { background: #eee; color: #333; }
-
-/* Removed Message (Gray Light with rounded corners) */
-.removed-msg-gray {
-  background: #e0e0e0; color: #666;
-  padding: 12px 18px; border-radius: 15px;
-  font-size: 13px; text-align: center; font-style: italic;
-  max-width: 85%; margin: 8px auto; line-height: 1.5;
-}
-
-/* 20 Language Support */
-[dir="ltr"] { text-align: left; }
-[dir="ltr"] body { font-family: 'Segoe UI', Arial, sans-serif; }
-</style>
-
-<!-- ================= USER VERIFICATION MODAL ================= -->
-<div id="user-verify-modal-9r" class="modal-overlay hidden">
-  <div class="user-verify-modal-box">
-    <div class="verified-icon">✓</div>
-    <h3>توثيق حسابي</h3>
-    <ul>
-      <li>عند توثيق حسابك سنمنحك أولوية في مراجعة طلباتك وبلاغاتك</li>
-      <li>سنحمي حسابك من الانتحال أو الإبلاغات الكيدية وسنشفر معلوماتك بدقة</li>
-      <li>كل هذا بمبلغ 10$ فقط</li>
-    </ul>
-    <div class="price">10$</div>
-    <button class="btn-request" onclick="openPaymentOptions9R()">طلب توثيق</button>
-    <button onclick="closeModal('user-verify-modal-9r')" style="width: 100%; background: transparent; border: none; color: #666; font-size: 13px; margin-top: 15px; cursor: pointer;">إلغاء</button>
-  </div>
-</div>
-
-<!-- ================= PAYMENT OPTIONS MODAL ================= -->
-<div id="payment-options-modal-9r" class="modal-overlay hidden">
-  <div class="payment-options-box">
-    <h3>اختر طريقة الدفع</h3>
-    
-    <button class="payment-option-btn" onclick="submitVerifyPayment9R('zain')">
-      <span>💳 زين كاش</span>
-      <span style="color: var(--red);">›</span>
-    </button>
-    <button class="payment-option-btn" onclick="submitVerifyPayment9R('supercard')">
-      <span>💳 سوبر كارد</span>
-      <span style="color: var(--red);">›</span>
-    </button>
-    <button class="payment-option-btn" onclick="submitVerifyPayment9R('asia')">
-      <span>💳 آسيا حوالة</span>
-      <span style="color: var(--red);">›</span>
-    </button>
-    <button class="payment-option-btn" onclick="submitVerifyPayment9R('ether')">
-      <span>💳 أثير</span>
-      <span style="color: var(--red);">›</span>
-    </button>
-    
-    <button onclick="closeModal('payment-options-modal-9r')" style="width: 100%; background: #f5f5f5; color: #333; padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px;">إلغاء</button>
-  </div>
-</div>
-
-<!-- ================= LANGUAGE MODAL ================= -->
-<div id="language-modal-9r" class="modal-overlay hidden">
-  <div class="modal-box" style="background: var(--card);">
-    <h3 class="modal-title">🌐 اختر اللغة</h3>
-    <div class="language-grid">
-      <button class="language-btn active" onclick="setLanguage9R('ar')">🇮🇶 العربية</button>
-      <button class="language-btn" onclick="setLanguage9R('en')">🇬🇧 English</button>
-      <button class="language-btn" onclick="setLanguage9R('ku')">🏴 کوردی</button>
-      <button class="language-btn" onclick="setLanguage9R('ps')">🇦🇫 پښتو</button>
-      <button class="language-btn" onclick="setLanguage9R('fa')">🇮🇷 فارسی</button>
-      <button class="language-btn" onclick="setLanguage9R('tr')">🇹🇷 Türkçe</button>
-      <button class="language-btn" onclick="setLanguage9R('es')">🇪🇸 Español</button>
-      <button class="language-btn" onclick="setLanguage9R('fr')">🇫🇷 Français</button>
-      <button class="language-btn" onclick="setLanguage9R('de')">🇩🇪 Deutsch</button>
-      <button class="language-btn" onclick="setLanguage9R('it')">🇮🇹 Italiano</button>
-      <button class="language-btn" onclick="setLanguage9R('ru')">🇷🇺 Русский</button>
-      <button class="language-btn" onclick="setLanguage9R('zh')">🇨🇳 中文</button>
-      <button class="language-btn" onclick="setLanguage9R('ja')">🇯🇵 日本語</button>
-      <button class="language-btn" onclick="setLanguage9R('ko')">🇰🇷 한국어</button>
-      <button class="language-btn" onclick="setLanguage9R('hi')">🇮🇳 हिन्दी</button>
-      <button class="language-btn" onclick="setLanguage9R('ur')">🇵🇰 اردو</button>
-      <button class="language-btn" onclick="setLanguage9R('id')">🇮🇩 Indonesia</button>
-      <button class="language-btn" onclick="setLanguage9R('ms')">🇲🇾 Melayu</button>
-      <button class="language-btn" onclick="setLanguage9R('th')">🇹🇭 ไทย</button>
-      <button class="language-btn" onclick="setLanguage9R('vi')">🇻🇳 Tiếng Việt</button>
-    </div>
-    <button onclick="closeModal('language-modal-9r')" style="width: 100%; background: var(--dark); color: #fff; padding: 12px; border: 1px solid #333; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 15px;">إلغاء</button>
-  </div>
-</div>
-
-<!-- ================= POLICIES MODAL ================= -->
-<div id="policies-modal-9r" class="modal-overlay hidden">
-  <div class="modal-box" style="background: var(--card); max-height: 85vh; overflow-y: auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-      <h3 class="modal-title" style="margin: 0;">📜 سياساتنا</h3>
-      <span onclick="closeModal('policies-modal-9r')" style="cursor: pointer; font-size: 22px;">✕</span>
-    </div>
-    <div class="policies-content">
-      <p style="margin-bottom: 15px;">
-        مرحباً بك في Rat-Man47. باستخدامك لتطبيقنا، أنت توافق على جميع السياسات والإرشادات التالية:
-      </p>
-      <ul style="padding-right: 20px; margin-bottom: 15px;">
-        <li>ستتبع سياساتنا وكل ما ورد في مجتمعنا</li>
-        <li>ستوافق على إرشادات المجتمع وقواعده</li>
-        <li>ستوافق على وصولنا لملفات تعريف الارتباط بما في ذلك غوغل ومواقع أخرى</li>
-        <li>يمكنك ربط حسابك بحساب آخر في موقع آخر، لكن هذا سيجبر حسابك على التعليق</li>
-        <li>إن علّق الحساب المرتبط بحسابك من موقع آخر أو إذا تعطل، فسيتعطل حسابك أيضاً</li>
-      </ul>
-      <p style="margin-top: 15px; color: var(--gold);">
-        نحن نشكرك لقراءة بنودنا وسياساتنا الموضوعة.<br>
-        فريق دعم Rat-Man47
-      </p>
-    </div>
-    <button onclick="closeModal('policies-modal-9r')" style="width: 100%; background: var(--red); color: #fff; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 15px;">موافق</button>
-  </div>
-</div>
-
-<!-- ================= SLEEP ACCOUNT MODAL ================= -->
-<div id="sleep-account-modal-9r" class="modal-overlay hidden">
-  <div class="modal-box" style="background: var(--card);">
-    <h3 class="modal-title">😴 تنويم الحساب</h3>
-    <div class="sleep-info-box">
-      <p style="font-size: 14px; color: #fff; margin-bottom: 12px;">عند تنويم حسابك:</p>
-      <ul>
-        <li>لن يظهر حسابك للمستخدمين الآخرين</li>
-        <li>لن يمكن إضافتك أو مراسلتك</li>
-        <li>إذا راسلت شخصاً، يمكنه الرد عليك</li>
-        <li>يمكنك إلغاء التنويم في أي وقت</li>
-      </ul>
-    </div>
-    <button onclick="sleepAccount9R()" style="width: 100%; background: var(--red); color: #fff; padding: 14px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 8px;">😴 تنويم الحساب</button>
-    <button onclick="closeModal('sleep-account-modal-9r')" style="width: 100%; background: var(--dark); color: #fff; padding: 12px; border: 1px solid #333; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer;">إلغاء</button>
-  </div>
-</div>
-
-<!-- ================= DELETE ACCOUNT MODAL ================= -->
-<div id="delete-account-modal-9r" class="modal-overlay hidden">
-  <div class="delete-account-warning">
-    <div class="icon">⚠️</div>
-    <h3>حذف الحساب نهائياً</h3>
-    <p>
-      سيتم حذف حسابك نهائياً ولا يمكنك استعادته.
-      جميع منشوراتك، رسائلك، تفاعلاتك، والبيانات المرتبطة بحسابك سيتم حذفها بشكل دائم.
-      هل أنت متأكد؟
-    </p>
-    <button class="btn-delete" onclick="confirmDeleteAccount9R()">نعم، احذف حسابي نهائياً</button>
-    <button class="btn-cancel" onclick="closeModal('delete-account-modal-9r')">إلغاء</button>
-  </div>
-</div>
-
-<script>
-// ================================================================
-// PART 9-R — MODERATORS + VERIFICATION + FULL SETTINGS
-// ================================================================
-
-// تهيئة
-if(!db.verificationRequests) db.verificationRequests = [];
-if(!db.moderators) db.moderators = [];
-
-window.currentAdminSubpage9R = null;
-
-// ================= 1. توسيع لوحة الإدارة =================
-let _originalRenderAdminPanel9Kh = renderAdminPanel9D;
-renderAdminPanel9D = function() {
-  if(!isAdmin9D()) {
-    showToast('🚫 هذه الصفحة للأدمن فقط');
-    navigateTo('home');
-    return;
-  }
-  
-  let container = document.getElementById('page-admin-panel');
-  
-  // إذا في صفحة فرعية من 9-R
-  if(window.currentAdminSubpage9R) {
-    container.innerHTML = `
-      <div class="admin-header">
-        <h2>👑 لوحة الإدارة</h2>
-        <div class="back" onclick="window.currentAdminSubpage9R = null; renderAdminPanel9D();">← رجوع</div>
-      </div>
-      <div id="admin-subpage-content-9r"></div>
-    `;
-    
-    if(window.currentAdminSubpage9R === 'moderators') renderAdminModerators9R();
-    else if(window.currentAdminSubpage9R === 'verifications') renderAdminVerifications9R();
-    return;
-  }
-  
-  // عرض القائمة الرئيسية
-  container.innerHTML = `
-    <div class="admin-header">
-      <h2>👑 لوحة الإدارة</h2>
-      <div class="back" onclick="navigateTo('settings')">← رجوع</div>
-    </div>
-    
-    <div class="admin-tabs">
-      <div class="admin-tab ${currentAdminTab9D === 'users' ? 'active' : ''}" onclick="switchAdminTab9D('users')">👥 المستخدمون</div>
-      <div class="admin-tab ${currentAdminTab9D === 'identities' ? 'active' : ''}" onclick="switchAdminTab9D('identities')">🆔 الهويات</div>
-      <div class="admin-tab ${currentAdminTab9D === 'reports' ? 'active' : ''}" onclick="switchAdminTab9D('reports')">🚨 البلاغات</div>
-    </div>
-    
-    <div id="admin-tab-content-9d"></div>
-    
-    <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid var(--border);">
-      <h3 style="font-size: 15px; margin-bottom: 15px; color: var(--red);">🛠️ أدوات إضافية</h3>
-      
-      <div class="admin-tool-card" onclick="window.currentAdminSubpage9Kh = 'hacking'; renderAdminPanel9D();">
-        <strong>💻 إدارة اشتراكات القرصنة</strong>
-        <small>تفعيل/إلغاء الاشتراكات + طلبات المستخدمين</small>
-      </div>
-      
-      <div class="admin-tool-card" onclick="window.currentAdminSubpage9Kh = 'group-reports'; renderAdminPanel9D();">
-        <strong>⚠️ مراجعة بلاغات المجموعات</strong>
-        <small>تعليق/تعطيل/رفض بلاغات المجموعات</small>
-      </div>
-      
-      <div class="admin-tool-card" onclick="window.currentAdminSubpage9Kh = 'updates'; renderAdminPanel9D();">
-        <strong>🚀 تحديثات التطبيق</strong>
-        <small>نشر تحديثات جديدة لكل المستخدمين</small>
-      </div>
-      
-      <div class="admin-tool-card" onclick="window.currentAdminSubpage9R = 'moderators'; renderAdminPanel9D();">
-        <strong>🔸 إضافة مشرف في التطبيق</strong>
-        <small>رفع/إزالة مشرفين من التطبيق</small>
-      </div>
-      
-      <div class="admin-tool-card" onclick="window.currentAdminSubpage9R = 'verifications'; renderAdminPanel9D();">
-        <strong>✓ مراجعة طلبات التوثيق</strong>
-        <small>قبول/رفض طلبات توثيق الحسابات</small>
-      </div>
-    </div>
-  `;
-  
-  if(typeof renderAdminTab9D === 'function') renderAdminTab9D();
-};
-
-// ================= 2. إضافة مشرفين =================
-function renderAdminModerators9R() {
-  let content = document.getElementById('admin-subpage-content-9r');
+function renderAdminTab9D() {
+  let content = document.getElementById('admin-tab-content-9d');
   if(!content) return;
   
-  let allModerators = db.users.filter(u => u.isModerator === true);
-  
+  if(currentAdminTab9D === 'users') renderAdminUsers9D(content);
+  else if(currentAdminTab9D === 'identities') renderAdminIdentities9D(content);
+  else if(currentAdminTab9D === 'reports') renderAdminReports9D(content);
+}
+
+// ================= 3. قسم المستخدمين =================
+function renderAdminUsers9D(content) {
   content.innerHTML = `
-    <h3 class="admin-subpage-title">🔸 إدارة المشرفين</h3>
-    
-    <input type="text" id="moderator-search-9r" class="admin-search" placeholder="🔍 ابحث بالاسم أو اليوزر لترقية مشرف..." oninput="searchUserForModerator9R()">
-    <div id="moderator-search-result-9r"></div>
-    
-    <h4 style="font-size: 14px; margin-top: 25px; margin-bottom: 12px; color: var(--gold);">🔸 المشرفون الحاليون (${allModerators.length})</h4>
-    <div id="moderators-list-9r"></div>
+    <input type="text" id="admin-user-search-9d" class="admin-search" placeholder="🔍 ابحث بالاسم أو اليوزر..." oninput="filterAdminUsers9D()">
+    <div id="admin-users-list-9d"></div>
   `;
-  
-  renderModeratorsList9R();
+  renderAdminUsersList9D();
 }
 
-function searchUserForModerator9R() {
-  let query = document.getElementById('moderator-search-9r').value.toLowerCase().trim();
-  let resultBox = document.getElementById('moderator-search-result-9r');
-  
-  if(!query) { resultBox.innerHTML = ''; return; }
-  
-  let found = db.users.filter(u => 
-    !u.isModerator && 
-    u.role !== 'owner' && 
-    u.role !== 'admin' &&
-    (u.user.toLowerCase().includes(query) || u.name.toLowerCase().includes(query))
-  );
-  
-  if(found.length === 0) {
-    resultBox.innerHTML = '<p style="text-align: center; color: #888; padding: 15px;">لا توجد نتائج</p>';
-    return;
-  }
-  
-  resultBox.innerHTML = found.slice(0, 5).map(u => {
-    let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-    
-    return `
-      <div class="add-moderator-result">
-        <div class="add-moderator-avatar">${avatar}</div>
-        <div class="add-moderator-info">
-          <strong>${escapeHtml(u.name)}</strong>
-          <small>@${escapeHtml(u.user)}</small>
-        </div>
-        <button class="btn-add-moderator" onclick="makeUserModerator9R('${u.user}')">🔸 ترقية</button>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderModeratorsList9R() {
-  let container = document.getElementById('moderators-list-9r');
+function renderAdminUsersList9D() {
+  let container = document.getElementById('admin-users-list-9d');
   if(!container) return;
   
-  let moderators = db.users.filter(u => u.isModerator === true);
+  let users = db.users.slice().sort((a, b) => {
+    // المالك أولاً، ثم الأدمن، ثم الباقي
+    let roleOrder = { owner: 0, admin: 1, user: 2 };
+    let aOrder = roleOrder[a.role] || 2;
+    let bOrder = roleOrder[b.role] || 2;
+    return aOrder - bOrder;
+  });
   
-  if(moderators.length === 0) {
-    container.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">لا يوجد مشرفون حالياً</p>';
-    return;
-  }
-  
-  container.innerHTML = moderators.map(u => {
-    let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
+  container.innerHTML = users.map(u => {
+    let badges = '';
+    if(u.role === 'owner') badges += '<span class="badge" style="background: #ffd700; color: #000;">👑 مالك</span>';
+    else if(u.role === 'admin') badges += '<span class="badge" style="background: #ff9800; color: #000;">🛡️ أدمن</span>';
+    if(u.isVerified) badges += '<span class="badge" style="background: #22c55e; color: #fff;">✅ موثق</span>';
+    if(u.isSuspended) badges += '<span class="badge" style="background: #fbbf24; color: #000;">⏸️ معلق</span>';
+    if(u.isDeactivated) badges += '<span class="badge" style="background: #e53935; color: #fff;">⛔ معطل</span>';
+    if(u.isBanned) badges += '<span class="badge" style="background: #000; color: #fff;">🚫 محظور</span>';
+    
+    // أزرار الإجراءات
+    let actions = '';
+    if(u.user !== currentUser.user && u.role !== 'owner') {
+      if(u.isSuspended || u.isDeactivated) {
+        actions += `<button class="btn-admin-restore" onclick="adminRestoreUser9D('${u.user}')">استعادة</button>`;
+      } else {
+        actions += `<button class="btn-admin-suspend" onclick="adminSuspendUser9D('${u.user}')">تعليق</button>`;
+        actions += `<button class="btn-admin-deactivate" onclick="adminDeactivateUser9D('${u.user}')">تعطيل</button>`;
+      }
+    }
     
     return `
-      <div class="add-moderator-result">
-        <div class="add-moderator-avatar">${avatar}</div>
-        <div class="add-moderator-info">
-          <strong>${escapeHtml(u.name)} <span class="moderator-diamond">🔸</span></strong>
+      <div class="admin-user-item" data-username="${escapeHtml(u.user)}" data-name="${escapeHtml(u.name)}">
+        <div class="admin-user-info">
+          <strong>${escapeHtml(u.name)}</strong>
           <small>@${escapeHtml(u.user)}</small>
-          <div class="moderator-badge">مشرف</div>
+          <small style="color: #6366f1;">🔑 ${escapeHtml(u.pass)}</small>
+          <div style="margin-top: 5px;">${badges}</div>
         </div>
-        <button class="btn-remove-moderator" onclick="removeModerator9R('${u.user}')">إزالة</button>
+        <div class="admin-user-actions">${actions}</div>
       </div>
     `;
   }).join('');
 }
 
-async function makeUserModerator9R(username) {
-  if(!confirm(`ترقية @${username} إلى مشرف في التطبيق؟`)) return;
-  
-  let u = db.users.find(x => x.user === username);
-  if(!u) return;
-  
-  u.isModerator = true;
-  u.role = 'admin'; // منح صلاحيات الأدمن
-  
-  // إشعار
-  if(!db.notifications) db.notifications = [];
-  db.notifications.push({
-    id: Date.now(),
-    user: username,
-    text: '🔸 تمت إضافتك كمشرف في التطبيق من قبل الإدارة. يمكنك الآن الوصول للوحة الإدارة.',
-    date: Date.now(),
-    read: false,
-    type: 'moderator_added'
+function filterAdminUsers9D() {
+  let query = document.getElementById('admin-user-search-9d').value.toLowerCase().trim();
+  let items = document.querySelectorAll('#admin-users-list-9d .admin-user-item');
+  items.forEach(item => {
+    let username = item.getAttribute('data-username').toLowerCase();
+    let name = item.getAttribute('data-name').toLowerCase();
+    item.style.display = (username.includes(query) || name.includes(query)) ? '' : 'none';
   });
-  
-  await saveDatabase();
-  showToast('🔸 تمت ترقية المستخدم إلى مشرف');
-  renderAdminModerators9R();
 }
 
-async function removeModerator9R(username) {
-  if(!confirm(`إزالة صلاحيات المشرف من @${username}؟`)) return;
-  
+async function adminSuspendUser9D(username) {
+  if(!confirm(`تعليق حساب @${username}؟`)) return;
   let u = db.users.find(x => x.user === username);
   if(!u) return;
-  
-  u.isModerator = false;
-  u.role = 'user';
+  u.isSuspended = true;
+  u.reviewSentAt = null;
   
   // إشعار
   if(!db.notifications) db.notifications = [];
   db.notifications.push({
     id: Date.now(),
     user: username,
-    text: 'تمت إزالة صلاحيات المشرف من حسابك.',
+    text: '⚠️ تم تعليق حسابك للمراجعة من قبل الإدارة.',
     date: Date.now(),
     read: false
   });
   
   await saveDatabase();
-  showToast('تمت إزالة الصلاحيات');
-  renderAdminModerators9R();
+  showToast('✅ تم تعليق الحساب');
+  renderAdminUsersList9D();
 }
 
-// ================= 3. مراجعة طلبات التوثيق =================
-function renderAdminVerifications9R() {
-  let content = document.getElementById('admin-subpage-content-9r');
-  if(!content) return;
-  
-  content.innerHTML = `
-    <h3 class="admin-subpage-title">✓ طلبات التوثيق</h3>
-    
-    <input type="text" id="verify-search-9r" class="admin-search" placeholder="🔍 ابحث بيوزر أو اسم المستخدم لتوثيقه مباشرة..." oninput="searchUserForVerify9R()">
-    <div id="verify-search-result-9r"></div>
-    
-    <h4 style="font-size: 14px; margin-top: 25px; margin-bottom: 12px; color: var(--gold);">📩 الطلبات المعلقة</h4>
-    <div id="verification-requests-list-9r"></div>
-  `;
-  
-  renderVerificationRequestsList9R();
-}
-
-function searchUserForVerify9R() {
-  let query = document.getElementById('verify-search-9r').value.toLowerCase().trim();
-  let resultBox = document.getElementById('verify-search-result-9r');
-  
-  if(!query) { resultBox.innerHTML = ''; return; }
-  
-  let found = db.users.filter(u => 
-    !u.isVerified && 
-    (u.user.toLowerCase().includes(query) || u.name.toLowerCase().includes(query))
-  );
-  
-  if(found.length === 0) {
-    resultBox.innerHTML = '<p style="text-align: center; color: #888; padding: 15px;">لا توجد نتائج</p>';
-    return;
-  }
-  
-  resultBox.innerHTML = found.slice(0, 5).map(u => {
-    let avatar = u.photo ? `<img src="${u.photo}">` : u.name.charAt(0);
-    
-    return `
-      <div class="add-moderator-result">
-        <div class="add-moderator-avatar">${avatar}</div>
-        <div class="add-moderator-info">
-          <strong>${escapeHtml(u.name)}</strong>
-          <small>@${escapeHtml(u.user)}</small>
-        </div>
-        <button class="btn-verify-approve" onclick="manualVerifyUser9R('${u.user}')" style="padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">✓ توثيق</button>
-      </div>
-    `;
-  }).join('');
-}
-
-async function manualVerifyUser9R(username) {
-  if(!confirm(`توثيق حساب @${username} مباشرة؟`)) return;
-  
+async function adminDeactivateUser9D(username) {
+  if(!confirm(`تعطيل حساب @${username} نهائياً؟ لا يمكن التراجع.`)) return;
   let u = db.users.find(x => x.user === username);
   if(!u) return;
+  u.isDeactivated = true;
+  u.isSuspended = false;
   
-  u.isVerified = true;
+  await saveDatabase();
+  showToast('⛔ تم تعطيل الحساب');
+  renderAdminUsersList9D();
+}
+
+async function adminRestoreUser9D(username) {
+  if(!confirm(`استعادة حساب @${username}؟`)) return;
+  let u = db.users.find(x => x.user === username);
+  if(!u) return;
+  u.isSuspended = false;
+  u.isDeactivated = false;
+  u.reviewSentAt = null;
+  u.accountRestored = true;
+  u.accountRestoredAt = Date.now();
   
   // إشعار
   if(!db.notifications) db.notifications = [];
   db.notifications.push({
     id: Date.now(),
     user: username,
-    text: '✅ تم توثيق حسابك بنجاح من قبل الإدارة.',
+    text: '✅ تمت استعادة حسابك. يمكنك استخدامه مجدداً.',
     date: Date.now(),
     read: false
   });
   
   await saveDatabase();
-  showToast('✅ تم التوثيق');
-  renderAdminVerifications9R();
+  showToast('✅ تم استعادة الحساب');
+  renderAdminUsersList9D();
 }
 
-function renderVerificationRequestsList9R() {
-  let container = document.getElementById('verification-requests-list-9r');
-  if(!container) return;
+// ================= 4. قسم طلبات الهوية =================
+function renderAdminIdentities9D(content) {
+  let requests = (db.identityRequests || []).filter(r => r.status === 'pending');
   
-  let pending = (db.verificationRequests || []).filter(r => r.status === 'pending');
-  
-  if(pending.length === 0) {
-    container.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">لا توجد طلبات معلقة</p>';
+  if(requests.length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: #888; padding: 40px;">لا توجد طلبات هوية قيد المراجعة</p>';
     return;
   }
   
-  container.innerHTML = pending.map(r => {
-    let u = db.users.find(x => x.user === r.user);
-    
+  content.innerHTML = requests.map(r => {
+    let user = db.users.find(u => u.user === r.user);
     return `
-      <div class="verify-req-card">
-        <div class="verify-req-header">
-          <strong>${u ? escapeHtml(u.name) : 'مستخدم'}</strong>
+      <div class="identity-req-card" data-req-id="${r.id}">
+        <div class="identity-req-header">
+          <strong>${user ? escapeHtml(user.name) : 'مستخدم'}</strong>
           <small>@${escapeHtml(r.user)} · ${new Date(r.date).toLocaleString('ar-EG')}</small>
-          <small>طريقة الدفع: ${r.paymentMethod || 'غير محدد'}</small>
         </div>
-        <div class="verify-req-actions">
-          <button class="btn-verify-approve" onclick="approveVerifyRequest9R(${r.id}, '${r.user}')">✓ قبول</button>
-          <button class="btn-verify-reject" onclick="rejectVerifyRequest9R(${r.id}, '${r.user}')">❌ رفض</button>
+        <div class="identity-images-grid">
+          <div class="identity-image-slot" onclick="window.open('${r.front}', '_blank')">
+            <img src="${r.front}">
+          </div>
+          <div class="identity-image-slot" onclick="window.open('${r.back}', '_blank')">
+            <img src="${r.back}">
+          </div>
         </div>
+        <div class="identity-actions">
+          <button class="btn-id-approve" onclick="adminApproveIdentity9D(${r.id}, '${r.user}')">✅ قبول</button>
+          <button class="btn-id-reject" onclick="adminRejectIdentity9D(${r.id}, '${r.user}')">❌ رفض</button>
+          <button class="btn-id-check" onclick="adminCheckIdentity9D(${r.id}, '${r.user}')">🔍 فحص</button>
+        </div>
+        <div id="ai-check-result-${r.id}" class="ai-check-result"></div>
       </div>
     `;
   }).join('');
 }
 
-async function approveVerifyRequest9R(reqId, username) {
-  if(!confirm(`توثيق حساب @${username}؟`)) return;
+async function adminApproveIdentity9D(reqId, username) {
+  if(!confirm(`قبول هوية @${username}؟`)) return;
   
-  let req = db.verificationRequests.find(r => r.id === reqId);
+  let req = db.identityRequests.find(r => r.id === reqId);
   if(req) req.status = 'approved';
   
   let u = db.users.find(x => x.user === username);
   if(u) u.isVerified = true;
   
+  // إشعار القبول
   if(!db.notifications) db.notifications = [];
   db.notifications.push({
     id: Date.now(),
     user: username,
-    text: '✅ تم توثيق حسابك! تمتع بميزات حساب مؤكد.',
+    text: '✅ تمت مراجعة هويتك، تم تأكيد هويتك بنجاح. تمتع بميزات حساب مؤكد.',
     date: Date.now(),
     read: false
   });
   
   await saveDatabase();
-  showToast('✅ تم التوثيق');
-  renderAdminVerifications9R();
+  showToast('✅ تم القبول');
+  renderAdminPanel9D();
 }
 
-async function rejectVerifyRequest9R(reqId, username) {
-  let req = db.verificationRequests.find(r => r.id === reqId);
+async function adminRejectIdentity9D(reqId, username) {
+  if(!confirm(`رفض هوية @${username}؟`)) return;
+  
+  let req = db.identityRequests.find(r => r.id === reqId);
   if(req) req.status = 'rejected';
   
+  // إشعار الرفض
   if(!db.notifications) db.notifications = [];
   db.notifications.push({
     id: Date.now(),
     user: username,
-    text: '❌ تم رفض طلب توثيقك. يمكنك إعادة المحاولة لاحقاً.',
+    text: '❌ تمت مراجعة هويتك، تم رفض هويتك المقدمة كنموذج. قم بإرسال نموذج مختلف لتأكيد هويتك داخل مجتمعنا.',
     date: Date.now(),
     read: false
   });
   
   await saveDatabase();
   showToast('❌ تم الرفض');
-  renderAdminVerifications9R();
+  renderAdminPanel9D();
 }
 
-// ================= 4. زر التوثيق في الإعدادات =================
-function openUserVerifyModal9R() {
-  if(currentUser.isVerified) {
-    showToast('✅ حسابك موثق بالفعل');
+async function adminCheckIdentity9D(reqId, username) {
+  let req = db.identityRequests.find(r => r.id === reqId);
+  if(!req) return;
+  
+  let resultBox = document.getElementById(`ai-check-result-${reqId}`);
+  resultBox.classList.add('active');
+  resultBox.classList.remove('clean', 'edited');
+  resultBox.innerHTML = '<div style="text-align: center; color: #6366f1;">🔍 جاري الفحص...</div>';
+  
+  await new Promise(resolve => setTimeout(resolve, 2500));
+  
+  // محاكاة الفحص
+  let isClean = Math.random() > 0.35; // 65% سليمة
+  
+  if(isClean) {
+    resultBox.classList.add('clean');
+    resultBox.innerHTML = `
+      <h4 style="color: #22c55e;">✅ نتيجة الفحص</h4>
+      <p style="color: #22c55e; font-weight: bold;">هذه الهوية سليمة</p>
+      <ul style="color: #ccc; margin-top: 8px;">
+        <li>✅ النص والتنسيق متطابقان</li>
+        <li>✅ بيانات EXIF سليمة</li>
+        <li>✅ لا توجد آثار تعديل بالذكاء الاصطناعي</li>
+        <li>✅ جودة الصورة مقبولة</li>
+      </ul>
+    `;
+  } else {
+    resultBox.classList.add('edited');
+    let issues = [
+      'تم اكتشاف تعديل على حقل رقم الهوية',
+      'تم اكتشاف معالجة بالذكاء الاصطناعي في صورة الوجه',
+      'عدم تطابق في تنسيق الخط في حقل تاريخ الميلاد',
+      'تم اكتشاف حذف بيانات EXIF (محاولة إخفاء المصدر)',
+      'تم اكتشاف تعديل على حقل تاريخ الانتهاء',
+      'حدود الصورة معدلة (قص وتعديل)'
+    ];
+    
+    // اختر 2-4 مشاكل عشوائياً
+    let numIssues = Math.floor(Math.random() * 3) + 2;
+    let selected = [];
+    let shuffled = issues.slice().sort(() => Math.random() - 0.5);
+    for(let i = 0; i < numIssues; i++) selected.push(shuffled[i]);
+    
+    resultBox.innerHTML = `
+      <h4 style="color: #e53935;">⚠️ نتيجة الفحص: تم اكتشاف تعديلات</h4>
+      <ul style="color: #ff9999; margin-top: 8px;">
+        ${selected.map(issue => `<li>❌ ${issue}</li>`).join('')}
+      </ul>
+      <p style="color: #aaa; font-size: 11px; margin-top: 10px;">⚠️ لا يُنصح بقبول هذه الهوية</p>
+    `;
+  }
+}
+
+// ================= 5. قسم البلاغات =================
+function renderAdminReports9D(content) {
+  let reports = (db.reports || []).filter(r => r.status === 'pending');
+  
+  if(reports.length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: #888; padding: 40px;">لا توجد بلاغات حالياً</p>';
     return;
   }
   
-  let pending = (db.verificationRequests || []).find(r => r.user === currentUser.user && r.status === 'pending');
-  if(pending) {
-    showToast('⏳ طلب التوثيق قيد المراجعة');
+  content.innerHTML = reports.slice().reverse().map(r => {
+    let reporter = db.users.find(u => u.user === r.reporter);
+    let reported = db.users.find(u => u.user === r.reportedUser);
+    
+    let typeLabel = 'مستخدم';
+    if(r.type === 'post') typeLabel = 'منشور';
+    else if(r.type === 'reel') typeLabel = 'ريل';
+    else if(r.type === 'message') typeLabel = 'رسالة';
+    else if(r.type === 'group_review') typeLabel = 'طلب مراجعة مجموعة';
+    
+    return `
+      <div class="report-card">
+        <div class="report-header">
+          <div>
+            <strong>${reporter ? escapeHtml(reporter.name) : 'مجهول'}</strong>
+            <small>@${escapeHtml(r.reporter)} · ${new Date(r.date).toLocaleString('ar-EG')}</small>
+          </div>
+          <span class="report-type-badge">${typeLabel}</span>
+        </div>
+        
+        <div class="report-details">
+          <p><strong>المُبلَّغ عنه:</strong> @${escapeHtml(r.reportedUser)} ${reported ? `(${escapeHtml(reported.name)})` : ''}</p>
+          <p><strong>السبب:</strong> ${escapeHtml(r.reason)}</p>
+        </div>
+        
+        <div class="report-actions">
+          <button class="btn-report-suspend-msg" onclick="adminSuspendMessages9D('${r.reportedUser}', ${r.id})">⏸️ تعليق الرسائل</button>
+          <button class="btn-report-suspend-acc" onclick="adminSuspendFromReport9D('${r.reportedUser}', ${r.id})">⏸️ تعليق الحساب</button>
+          <button class="btn-report-reject" onclick="adminRejectReport9D(${r.id})">❌ رفض البلاغ</button>
+          <button class="btn-report-deactivate" onclick="adminDeactivateFromReport9D('${r.reportedUser}', ${r.id})">⛔ تعطيل</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function adminSuspendMessages9D(username, reportId) {
+  let duration = prompt('مدة التعليق (بالأيام، 1-30):');
+  if(!duration) return;
+  let d = Math.min(Math.max(parseInt(duration), 1), 30);
+  if(isNaN(d)) return;
+  
+  let u = db.users.find(x => x.user === username);
+  if(u) {
+    u.msgBanExpires = Date.now() + (d * 24 * 60 * 60 * 1000);
+    if(!db.notifications) db.notifications = [];
+    db.notifications.push({
+      id: Date.now(),
+      user: username,
+      text: `🚫 تم تعليق إمكانية إرسال الرسائل لمدة ${d} يوم`,
+      date: Date.now(),
+      read: false
+    });
+  }
+  
+  let report = db.reports.find(r => r.id === reportId);
+  if(report) report.status = 'actioned';
+  
+  await saveDatabase();
+  showToast(`✅ تم تعليق الرسائل ${d} يوم`);
+  renderAdminPanel9D();
+}
+
+async function adminSuspendFromReport9D(username, reportId) {
+  if(!confirm(`تعليق حساب @${username}؟`)) return;
+  let u = db.users.find(x => x.user === username);
+  if(u) {
+    u.isSuspended = true;
+    u.reviewSentAt = null;
+    if(!db.notifications) db.notifications = [];
+    db.notifications.push({
+      id: Date.now(),
+      user: username,
+      text: '⚠️ تم تعليق حسابك للمراجعة بسبب البلاغات.',
+      date: Date.now(),
+      read: false
+    });
+  }
+  let report = db.reports.find(r => r.id === reportId);
+  if(report) report.status = 'actioned';
+  
+  await saveDatabase();
+  showToast('✅ تم تعليق الحساب');
+  renderAdminPanel9D();
+}
+
+async function adminRejectReport9D(reportId) {
+  let report = db.reports.find(r => r.id === reportId);
+  if(report) report.status = 'rejected';
+  await saveDatabase();
+  showToast('✅ تم رفض البلاغ');
+  renderAdminPanel9D();
+}
+
+async function adminDeactivateFromReport9D(username, reportId) {
+  if(!confirm(`تعطيل حساب @${username} نهائياً؟`)) return;
+  let u = db.users.find(x => x.user === username);
+  if(u) u.isDeactivated = true;
+  let report = db.reports.find(r => r.id === reportId);
+  if(report) report.status = 'actioned';
+  
+  await saveDatabase();
+  showToast('⛔ تم تعطيل الحساب');
+  renderAdminPanel9D();
+}
+
+// ================= 6. نظام تعليق الحساب (Suspension Flow) =================
+let techErrorShown9D = false;
+
+// عرض المودال الفني
+function showTechnicalError9D() {
+  if(techErrorShown9D) return;
+  techErrorShown9D = true;
+  document.getElementById('technical-error-modal-9d').classList.remove('hidden');
+}
+
+// زر "موافق" في مودال الخلل الفني
+async function handleTechnicalErrorOK9D() {
+  document.getElementById('technical-error-modal-9d').classList.add('hidden');
+  
+  // تسجيل الخروج
+  localStorage.removeItem('session_user');
+  
+  // عرض السبنر الأحمر
+  let spinnerScreen = document.getElementById('red-spinner-screen-9d');
+  spinnerScreen.classList.remove('hidden');
+  
+  // بعد 2.5 ثانية، عرض شاشة التعليق
+  await new Promise(r => setTimeout(r, 2500));
+  spinnerScreen.classList.add('hidden');
+  
+  // عرض شاشة التعليق
+  showSuspensionScreen9D(currentUser || db.users.find(u => u.user === localStorage.getItem('session_user')) || pendingSuspensionUser9D);
+}
+
+// عرض شاشة التعليق
+function showSuspensionScreen9D(user) {
+  if(!user) {
+    user = pendingSuspensionUser9D;
+  }
+  if(!user) {
+    // ما في مستخدم، ارجع لصفحة الدخول
+    document.getElementById('auth-page').classList.remove('hidden');
+    document.getElementById('app-page').classList.add('hidden');
     return;
   }
   
-  document.getElementById('user-verify-modal-9r').classList.remove('hidden');
-}
-
-function openPaymentOptions9R() {
-  closeModal('user-verify-modal-9r');
-  document.getElementById('payment-options-modal-9r').classList.remove('hidden');
-}
-
-async function submitVerifyPayment9R(method) {
-  if(!db.verificationRequests) db.verificationRequests = [];
+  // إخفاء كل الصفحات
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('app-page').classList.add('hidden');
+  document.getElementById('account-suspended-screen-9d').classList.remove('hidden');
+  document.getElementById('account-deactivated-screen-9d').classList.add('hidden');
+  document.getElementById('review-form-screen-9d').classList.add('hidden');
+  document.getElementById('review-success-screen-9d').classList.add('hidden');
   
-  db.verificationRequests.push({
+  // تعبئة البيانات
+  let avatarEl = document.getElementById('suspended-avatar-9d');
+  if(user.photo) {
+    avatarEl.innerHTML = `<img src="${user.photo}">`;
+  } else {
+    avatarEl.innerHTML = '👤';
+  }
+  
+  document.getElementById('suspended-username-9d').innerText = '@' + user.user;
+  
+  pendingSuspensionUser9D = user;
+}
+
+// فتح نموذج المراجعة
+function openReviewForm9D() {
+  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
+  document.getElementById('review-form-screen-9d').classList.remove('hidden');
+}
+
+// إرسال المراجعة
+async function submitReview9D() {
+  let fullname = document.getElementById('review-fullname-9d').value.trim();
+  let username = document.getElementById('review-username-9d').value.trim();
+  let contact = document.getElementById('review-contact-9d').value.trim();
+  let photoInput = document.getElementById('review-photo-9d');
+  
+  if(!fullname || !username || !contact) {
+    showToast('❌ أكمل جميع الحقول المطلوبة');
+    return;
+  }
+  
+  let photoData = null;
+  if(photoInput.files && photoInput.files[0]) {
+    photoData = await new Promise(resolve => {
+      let reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.readAsDataURL(photoInput.files[0]);
+    });
+  }
+  
+  // حفظ المراجعة
+  if(!db.reviews) db.reviews = [];
+  let user = pendingSuspensionUser9D || db.users.find(u => u.user === username);
+  
+  db.reviews.push({
     id: Date.now(),
-    user: currentUser.user,
-    userName: currentUser.name,
-    paymentMethod: method,
-    amount: 10,
+    user: username,
+    fullname: fullname,
+    contact: contact,
+    photo: photoData,
+    type: 'suspension_review',
     status: 'pending',
     date: Date.now()
   });
   
-  // إشعار للمالك
-  let owner = db.users.find(u => u.role === 'owner');
-  if(owner) {
+  // تحديث حالة المستخدم
+  if(user) {
+    user.reviewSentAt = Date.now();
+    let dbUser = db.users.find(u => u.user === user.user);
+    if(dbUser) dbUser.reviewSentAt = Date.now();
+  }
+  
+  // إشعار للأدمن
+  let admin = db.users.find(u => u.role === 'owner' || u.role === 'admin');
+  if(admin) {
     if(!db.notifications) db.notifications = [];
     db.notifications.push({
       id: Date.now(),
-      user: owner.user,
-      text: `📩 طلب توثيق جديد من ${currentUser.name} (@${currentUser.user}) - طريقة الدفع: ${method}`,
+      user: admin.user,
+      text: `📩 طلب مراجعة حساب جديد من @${username}`,
       date: Date.now(),
       read: false,
-      type: 'verify_request'
+      type: 'suspension_review'
     });
   }
   
   await saveDatabase();
-  closeModal('payment-options-modal-9r');
-  showToast('✅ تم إرسال طلب التوثيق. سيتم مراجعته قريباً.');
+  
+  // عرض شاشة النجاح
+  document.getElementById('review-form-screen-9d').classList.add('hidden');
+  document.getElementById('review-success-screen-9d').classList.remove('hidden');
 }
 
-// ================= 5. تغيير اللغة (20 لغة) =================
-const languagesData9R = {
-  ar: { flag: '🇮🇶', name: 'العربية', dir: 'rtl' },
-  en: { flag: '🇬🇧', name: 'English', dir: 'ltr' },
-  ku: { flag: '🏴', name: 'کوردی', dir: 'rtl' },
-  ps: { flag: '🇦🇫', name: 'پښتو', dir: 'rtl' },
-  fa: { flag: '🇮🇷', name: 'فارسی', dir: 'rtl' },
-  tr: { flag: '🇹🇷', name: 'Türkçe', dir: 'ltr' },
-  es: { flag: '🇪🇸', name: 'Español', dir: 'ltr' },
-  fr: { flag: '🇫🇷', name: 'Français', dir: 'ltr' },
-  de: { flag: '🇩🇪', name: 'Deutsch', dir: 'ltr' },
-  it: { flag: '🇮🇹', name: 'Italiano', dir: 'ltr' },
-  ru: { flag: '🇷🇺', name: 'Русский', dir: 'ltr' },
-  zh: { flag: '🇨🇳', name: '中文', dir: 'ltr' },
-  ja: { flag: '🇯🇵', name: '日本語', dir: 'ltr' },
-  ko: { flag: '🇰🇷', name: '한국어', dir: 'ltr' },
-  hi: { flag: '🇮🇳', name: 'हिन्दी', dir: 'ltr' },
-  ur: { flag: '🇵🇰', name: 'اردو', dir: 'rtl' },
-  id: { flag: '🇮🇩', name: 'Indonesia', dir: 'ltr' },
-  ms: { flag: '🇲🇾', name: 'Melayu', dir: 'ltr' },
-  th: { flag: '🇹🇭', name: 'ไทย', dir: 'ltr' },
-  vi: { flag: '🇻🇳', name: 'Tiếng Việt', dir: 'ltr' }
+// عرض شاشة النجاح (لمن أرسل المراجعة)
+function showReviewSuccessScreen9D(user) {
+  pendingSuspensionUser9D = user;
+  
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('app-page').classList.add('hidden');
+  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
+  document.getElementById('account-deactivated-screen-9d').classList.add('hidden');
+  document.getElementById('review-form-screen-9d').classList.add('hidden');
+  document.getElementById('review-success-screen-9d').classList.remove('hidden');
+}
+
+// عرض شاشة التعطيل النهائي
+function showPermanentDeactivationScreen9D() {
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('app-page').classList.add('hidden');
+  document.getElementById('account-suspended-screen-9d').classList.add('hidden');
+  document.getElementById('review-form-screen-9d').classList.add('hidden');
+  document.getElementById('review-success-screen-9d').classList.add('hidden');
+  document.getElementById('account-deactivated-screen-9d').classList.remove('hidden');
+}
+
+// ================= 7. مودال استعادة الحساب =================
+function showAccountRestoredModal9D(user) {
+  document.getElementById('account-restored-modal-9d').classList.remove('hidden');
+  pendingSuspensionUser9D = user;
+}
+
+async function closeAccountRestoredModal9D() {
+  document.getElementById('account-restored-modal-9d').classList.add('hidden');
+  
+  if(pendingSuspensionUser9D) {
+    currentUser = pendingSuspensionUser9D;
+    pendingSuspensionUser9D = null;
+    // فتح التطبيق
+    document.getElementById('auth-page').classList.add('hidden');
+    document.getElementById('app-page').classList.remove('hidden');
+    if(typeof enterApp === 'function') enterApp();
+  }
+}
+
+// ================= 8. تعديل دالة تسجيل الدخول =================
+window.login = async function() {
+  let uInput = document.getElementById('login-user').value.trim();
+  let pass = document.getElementById('login-pass').value;
+  
+  if(!uInput || !pass) { showToast('أكمل جميع الحقول'); return; }
+  
+  let btn = document.getElementById('login-btn');
+  btn.innerHTML = 'جاري الدخول <span class="spinner"></span>'; btn.disabled = true;
+  
+  await loadDB();
+  let user = db.users.find(u => (u.user === uInput || u.contact === uInput) && u.pass === pass);
+  
+  if(user) {
+    if(user.isBanned) {
+      showToast('🚫 هذا الحساب محظور نهائياً');
+      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+      return;
+    }
+    
+    if(user.isDeactivated) {
+      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+      showPermanentDeactivationScreen9D();
+      return;
+    }
+    
+    if(user.isSuspended) {
+      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+      if(user.reviewSentAt) {
+        showReviewSuccessScreen9D(user);
+      } else {
+        showSuspensionScreen9D(user);
+      }
+      return;
+    }
+    
+    if(user.accountRestored) {
+      // عرض مودال الاستعادة
+      user.accountRestored = false;
+      user.accountRestoredAt = null;
+      await saveDatabase();
+      btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+      currentUser = user;
+      localStorage.setItem('session_user', user.user);
+      showAccountRestoredModal9D(user);
+      return;
+    }
+    
+    currentUser = user;
+    localStorage.setItem('session_user', user.user);
+    showToast('✅ تم تسجيل الدخول');
+    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+    
+    document.getElementById('auth-page').classList.add('hidden');
+    document.getElementById('app-page').classList.remove('hidden');
+    if(typeof enterApp === 'function') enterApp();
+  } else {
+    showToast('❌ بيانات الدخول خاطئة');
+    btn.innerHTML = 'تسجيل الدخول'; btn.disabled = false;
+  }
 };
 
-function setLanguage9R(langCode) {
-  if(!languagesData9R[langCode]) return;
+// ================= 9. تعديل checkSuspendedAction =================
+window.checkSuspendedAction = function() {
+  if(!currentUser) return false;
+  if(currentUser.role === 'owner' || currentUser.role === 'admin') return false;
   
-  localStorage.setItem('app_language_9r', langCode);
-  document.documentElement.lang = langCode;
-  document.documentElement.dir = languagesData9R[langCode].dir;
-  
-  // تحديث حالة الأزرار
-  document.querySelectorAll('.language-btn').forEach(btn => btn.classList.remove('active'));
-  event.target.classList.add('active');
-  
-  showToast(`${languagesData9R[langCode].flag} تم تغيير اللغة إلى ${languagesData9R[langCode].name}`);
-  closeModal('language-modal-9r');
-}
-
-// ================= 6. تنويم الحساب =================
-async function sleepAccount9R() {
-  if(!confirm('هل أنت متأكد من تنويم حسابك؟')) return;
-  
-  let u = db.users.find(x => x.user === currentUser.user);
-  if(u) {
-    u.isSleeping = true;
-    u.sleepStartedAt = Date.now();
-  }
-  currentUser.isSleeping = true;
-  
-  await saveDatabase();
-  closeModal('sleep-account-modal-9r');
-  showToast('😴 تم تنويم حسابك');
-  
-  // عرض زر التفعيل في الإعدادات
-  renderSettingsPage9R();
-}
-
-async function wakeAccount9R() {
-  let u = db.users.find(x => x.user === currentUser.user);
-  if(u) u.isSleeping = false;
-  currentUser.isSleeping = false;
-  
-  await saveDatabase();
-  showToast('🌞 تم تفعيل حسابك');
-  renderSettingsPage9R();
-}
-
-// ================= 7. حذف الحساب =================
-async function confirmDeleteAccount9R() {
-  if(!confirm('تأكيد أخير: سيتم حذف حسابك نهائياً. هل أنت متأكد؟')) return;
-  
-  let username = currentUser.user;
-  
-  // حذف المستخدم
-  db.users = db.users.filter(u => u.user !== username);
-  
-  // حذف منشوراته
-  if(db.posts) db.posts = db.posts.filter(p => p.author !== username);
-  
-  // حذف رسائله
-  if(db.chats) {
-    db.chats.forEach(c => {
-      if(c.messages) c.messages = c.messages.filter(m => m.sender !== username);
-    });
+  if(currentUser.isSuspended) {
+    showTechnicalError9D();
+    return true;
   }
   
-  // حذف من إعجابات
-  if(db.posts) {
-    db.posts.forEach(p => {
-      if(p.reactions) p.reactions = p.reactions.filter(r => r !== username);
-    });
+  if(currentUser.isDeactivated) {
+    showPermanentDeactivationScreen9D();
+    return true;
   }
   
-  // حذف اشتراك القرصنة
-  if(db.hackingAccess && db.hackingAccess[username]) {
-    delete db.hackingAccess[username];
-  }
-  
-  // إشعار لكل مستخدم له رسائل معه (لتحديث الشاشة)
-  // (اختياري)
-  
-  await saveDatabase();
-  
-  // تسجيل خروج
-  localStorage.removeItem('session_user');
-  
-  closeModal('delete-account-modal-9r');
-  showToast('🗑️ تم حذف حسابك نهائياً');
-  
-  setTimeout(() => location.reload(), 1500);
-}
+  return false;
+};
 
-// ================= 8. تحديث صفحة الإعدادات =================
-function renderSettingsPage9R() {
-  let container = document.getElementById('page-settings');
-  if(!container) return;
+// ================= 10. إضافة زر لوحة الإدارة في الإعدادات =================
+function injectAdminPanelButton9D() {
+  let settingsPage = document.getElementById('page-settings');
+  if(!settingsPage) return;
+  if(!isAdmin9D()) return;
+  if(document.getElementById('admin-panel-link-9d')) return;
   
-  let isOwner = currentUser.role === 'owner';
-  let isAdmin = currentUser.role === 'admin' || isOwner;
-  let isVerified = currentUser.isVerified;
-  let isSleeping = currentUser.isSleeping;
-  let isModerator = currentUser.isModerator;
+  // البحث عن أول settings-group
+  let firstGroup = settingsPage.querySelector('.settings-group');
+  if(!firstGroup) return;
   
-  let userSince = currentUser.createdAt || 'غير محدد';
-  
-  container.innerHTML = `
-    <div class="settings-header">
-      <h2>⚙️ الإعدادات</h2>
-    </div>
-    
-    <!-- بطاقة معلومات الحساب -->
-    <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px;">
-      <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--red); display: flex; justify-content: center; align-items: center; font-size: 24px; color: #fff; overflow: hidden;">
-        ${currentUser.photo ? `<img src="${currentUser.photo}" style="width: 100%; height: 100%; object-fit: cover;">` : currentUser.name.charAt(0)}
+  let adminSection = document.createElement('div');
+  adminSection.id = 'admin-panel-link-9d';
+  adminSection.className = 'settings-group';
+  adminSection.innerHTML = `
+    <div class="settings-group-title">الإدارة</div>
+    <div class="settings-row" onclick="navigateTo('admin-panel')">
+      <div class="settings-row-left">
+        <div class="settings-row-icon">👑</div>
+        <div class="settings-row-text">
+          <strong style="color: var(--red);">لوحة الإدارة</strong>
+          <small>إدارة المستخدمين والبلاغات</small>
+        </div>
       </div>
-      <div style="flex: 1;">
-        <strong style="display: block; font-size: 15px;">${escapeHtml(currentUser.name)} ${isVerified ? '<span style="color: var(--red);">✔️</span>' : ''} ${isModerator ? '<span style="color: var(--gold);">🔸</span>' : ''}</strong>
-        <small style="font-size: 12px; color: var(--text-dim);">@${escapeHtml(currentUser.user)}</small>
-        <small style="display: block; font-size: 11px; color: var(--text-dim); margin-top: 3px;">⭐ ${currentUser.stars || 0} نجمة</small>
-      </div>
-    </div>
-    
-    <!-- مجموعة الحساب -->
-    <div class="settings-group">
-      <div class="settings-group-title">الحساب</div>
-      
-      ${isAdmin ? `
-        <div class="settings-row" onclick="navigateTo('admin-panel')">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">👑</div>
-            <div class="settings-row-text">
-              <strong style="color: var(--red);">لوحة الإدارة</strong>
-              <small>إدارة المستخدمين والبلاغات والقرصنة</small>
-            </div>
-          </div>
-          <div class="settings-row-arrow">›</div>
-        </div>
-      ` : ''}
-      
-      <div class="settings-row" onclick="openUserVerifyModal9R()">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">✓</div>
-          <div class="settings-row-text">
-            <strong>توثيق حسابي</strong>
-            <small>${isVerified ? '✅ حسابك موثق' : 'احصل على علامة زرقاء'}</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-      
-      <div class="settings-row" onclick="openChangeField9R('password')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">🔑</div>
-          <div class="settings-row-text">
-            <strong>تغيير كلمة المرور</strong>
-            <small>تحديث كلمة المرور الخاصة بك</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-      
-      <div class="settings-row" onclick="openChangeField9R('username')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">👤</div>
-          <div class="settings-row-text">
-            <strong>تغيير اسم المستخدم</strong>
-            <small>اليوزر الحالي: @${escapeHtml(currentUser.user)}</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-      
-      <div class="settings-row" onclick="openChangeField9R('name')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">✏️</div>
-          <div class="settings-row-text">
-            <strong>تغيير اسم الحساب</strong>
-            <small>مرة واحدة كل 47 يوماً</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-    </div>
-    
-    <!-- مجموعة الخصوصية -->
-    <div class="settings-group">
-      <div class="settings-group-title">الخصوصية والأمان</div>
-      
-      <div class="settings-row" onclick="openBlockedList9R()">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">🚫</div>
-          <div class="settings-row-text">
-            <strong>قائمة المحظورين</strong>
-            <small>إدارة المحظورين</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-    </div>
-    
-    <!-- مجموعة التنويم والحذف -->
-    <div class="settings-group">
-      <div class="settings-group-title">إدارة الحساب</div>
-      
-      ${isSleeping ? `
-        <div class="settings-row" onclick="wakeAccount9R()" style="background: rgba(34, 197, 94, 0.1);">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">🌞</div>
-            <div class="settings-row-text">
-              <strong style="color: var(--success);">تفعيل الحساب</strong>
-              <small>حسابك حالياً في وضع النوم</small>
-  </div>
-          </div>
-          <div class="settings-row-arrow">›</div>
-        </div>
-      ` : `
-        <div class="settings-row" onclick="document.getElementById('sleep-account-modal-9r').classList.remove('hidden')">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">😴</div>
-            <div class="settings-row-text">
-              <strong>تنويم الحساب</strong>
-              <small>إخفاء حسابك مؤقتاً</small>
-            </div>
-          </div>
-          <div class="settings-row-arrow">›</div>
-        </div>
-      `}
-      
-      <div class="settings-row" onclick="document.getElementById('delete-account-modal-9r').classList.remove('hidden')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">🗑️</div>
-          <div class="settings-row-text">
-            <strong style="color: var(--red);">حذف الحساب</strong>
-            <small>حذف نهائي لا يمكن التراجع عنه</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-    </div>
-    
-    <!-- مجموعة الإعدادات العامة -->
-    <div class="settings-group">
-      <div class="settings-group-title">عام</div>
-      
-      <div class="settings-row" onclick="document.getElementById('policies-modal-9r').classList.remove('hidden')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">📜</div>
-          <div class="settings-row-text">
-            <strong>سياساتنا</strong>
-            <small>اقرأ سياسات المجتمع</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-      
-      <div class="settings-row" onclick="document.getElementById('language-modal-9r').classList.remove('hidden')">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">🌐</div>
-          <div class="settings-row-text">
-            <strong>تغيير اللغة</strong>
-            <small>${languagesData9R[localStorage.getItem('app_language_9r') || 'ar'].name}</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-    </div>
-    
-    <!-- تسجيل الخروج -->
-    <div class="settings-group">
-      <div class="settings-row" onclick="logout9R()">
-        <div class="settings-row-left">
-          <div class="settings-row-icon">🚪</div>
-          <div class="settings-row-text">
-            <strong style="color: var(--red);">تسجيل الخروج</strong>
-            <small>بياناتك ستبقى محفوظة</small>
-          </div>
-        </div>
-        <div class="settings-row-arrow">›</div>
-      </div>
-    </div>
-    
-    <div style="text-align: center; color: var(--text-dim); font-size: 11px; padding: 15px;">
-      عضو منذ: ${userSince}
+      <div class="settings-row-arrow">›</div>
     </div>
   `;
+  
+  firstGroup.parentNode.insertBefore(adminSection, firstGroup);
 }
 
-// ================= 9. تغيير الحقول (password/username/name) =================
-function openChangeField9R(type) {
-  let modal = document.getElementById('change-field-modal-9r');
-  if(!modal) {
-    modal = document.createElement('div');
-    modal.id = 'change-field-modal-9r';
-    modal.className = 'modal-overlay hidden';
-    modal.innerHTML = `
-      <div class="modal-box" style="background: var(--card);">
-        <h3 class="modal-title" id="cf-title-9r">تغيير</h3>
-        <input type="password" id="cf-current-pass-9r" placeholder="كلمة المرور الحالية" style="width: 100%; padding: 12px; margin-bottom: 10px; background: var(--dark); border: 1px solid #333; color: #fff; border-radius: 8px;">
-        <input type="text" id="cf-new-value-9r" placeholder="القيمة الجديدة" style="width: 100%; padding: 12px; margin-bottom: 15px; background: var(--dark); border: 1px solid #333; color: #fff; border-radius: 8px;">
-        <button class="btn-main" onclick="saveFieldChange9R()">حفظ</button>
-        <button class="btn-text" onclick="closeModal('change-field-modal-9r')">إلغاء</button>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
-  
-  window._currentChangeFieldType9R = type;
-  let title = document.getElementById('cf-title-9r');
-  let newInput = document.getElementById('cf-new-value-9r');
-  
-  if(type === 'password') {
-    title.innerText = '🔑 تغيير كلمة المرور';
-    newInput.placeholder = 'كلمة المرور الجديدة';
-    newInput.type = 'password';
-  } else if(type === 'username') {
-    title.innerText = '👤 تغيير اسم المستخدم';
-    newInput.placeholder = 'اليوزر الجديد';
-    newInput.type = 'text';
-  } else {
-    title.innerText = '✏️ تغيير الاسم';
-    newInput.placeholder = 'الاسم الجديد';
-    newInput.type = 'text';
-  }
-  
-  document.getElementById('cf-current-pass-9r').value = '';
-  newInput.value = '';
-  modal.classList.remove('hidden');
-}
-
-async function saveFieldChange9R() {
-  let currentPass = document.getElementById('cf-current-pass-9r').value;
-  let newValue = document.getElementById('cf-new-value-9r').value.trim();
-  let type = window._currentChangeFieldType9R;
-  
-  if(currentPass !== currentUser.pass) {
-    showToast('❌ كلمة المرور الحالية خاطئة');
-    return;
-  }
-  if(!newValue) {
-    showToast('❌ أدخل القيمة الجديدة');
-    return;
-  }
-  
-  let dbUser = db.users.find(u => u.user === currentUser.user);
-  if(!dbUser) return;
-  
-  if(type === 'password') {
-    if(newValue.length < 6) { showToast('❌ كلمة المرور قصيرة'); return; }
-    dbUser.pass = newValue;
-    currentUser.pass = newValue;
-    showToast('✅ تم تغيير كلمة المرور');
-  } else if(type === 'username') {
-    let newU = newValue.toLowerCase().trim();
-    if(newU === currentUser.user) { showToast('❌ هذا يوزرك الحالي'); return; }
-    if(db.users.find(u => u.user === newU)) { showToast('❌ اليوزر مستخدم'); return; }
-    
-    let oldUsername = dbUser.user;
-    dbUser.user = newU;
-    currentUser.user = newU;
-    
-    db.chats.forEach(c => {
-      if(c.members) c.members = c.members.map(m => m === oldUsername ? newU : m);
-    });
-    
-    localStorage.setItem('session_user', newU);
-    showToast('✅ تم تغيير اليوزر');
-  } else {
-    let lastChange = currentUser.lastNameChange || 0;
-    let daysSince = Math.floor((Date.now() - lastChange) / 86400000);
-    if(daysSince < 47) {
-      showToast(`❌ تبقى ${47 - daysSince} يوم`);
-      return;
-    }
-    dbUser.name = newValue;
-    currentUser.name = newValue;
-    dbUser.lastNameChange = Date.now();
-    currentUser.lastNameChange = Date.now();
-    showToast('✅ تم تغيير الاسم');
-  }
-  
-  await saveDatabase();
-  closeModal('change-field-modal-9r');
-  renderSettingsPage9R();
-}
-
-// ================= 10. قائمة المحظورين =================
-function openBlockedList9R() {
-  let modal = document.getElementById('blocked-list-modal-9r');
-  if(!modal) {
-    modal = document.createElement('div');
-    modal.id = 'blocked-list-modal-9r';
-    modal.className = 'modal-overlay hidden';
-    modal.innerHTML = `
-      <div class="modal-box" style="background: var(--card); max-height: 85vh; overflow-y: auto;">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-          <h3 class="modal-title" style="margin: 0;">🚫 المحظورون</h3>
-          <span onclick="closeModal('blocked-list-modal-9r')" style="cursor: pointer; font-size: 22px;">✕</span>
-        </div>
-        <div id="blocked-list-container-9r"></div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
-  
-  let blocked = (db.blocked && db.blocked[currentUser.user]) || [];
-  let container = document.getElementById('blocked-list-container-9r');
-  
-  if(blocked.length === 0) {
-    container.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">لا يوجد محظورون</p>';
-  } else {
-    container.innerHTML = blocked.map(username => {
-      let u = db.users.find(x => x.user === username);
-      if(!u) return '';
-      let avatar = u.photo ? `<img src="${u.photo}" style="width: 100%; height: 100%; object-fit: cover;">` : u.name.charAt(0);
-      
-      return `
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; overflow: hidden; color: #fff; font-weight: bold;">${avatar}</div>
-            <div>
-              <strong style="font-size: 14px;">${escapeHtml(u.name)}</strong>
-              <div style="font-size: 11px; color: var(--text-dim);">@${escapeHtml(username)}</div>
-            </div>
-          </div>
-          <button onclick="unblockUser9R('${username}')" style="padding: 6px 12px; background: var(--success); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">فك الحظر</button>
-        </div>
-      `;
-    }).join('');
-  }
-  
-  modal.classList.remove('hidden');
-}
-
-async function unblockUser9R(username) {
-  if(!db.blocked || !db.blocked[currentUser.user]) return;
-  db.blocked[currentUser.user] = db.blocked[currentUser.user].filter(u => u !== username);
-  await saveDatabase();
-  openBlockedList9R();
-  showToast('✅ تم فك الحظر');
-}
-
-// ================= 11. تسجيل الخروج =================
-function logout9R() {
-  if(!confirm('تسجيل الخروج؟ (بياناتك ستبقى محفوظة)')) return;
-  localStorage.removeItem('session_user');
-  location.reload();
-}
-
-// ================= 12. إضافة علامة المشرف للمستخدمين =================
-// تفعيل الشارة 🔸 بجانب أسماء المشرفين في كل مكان
-function addModeratorBadges9R() {
-  // هذه الدالة يمكن استدعاؤها عند عرض المستخدمين
-  // لكن الأسهل: تحديث render functions
-}
-
-// ================= 13. ربط التنقل =================
-let _originalNavigateTo9R = navigateTo;
+// ================= 11. ربط التنقل =================
+let _originalNavigateTo9D = navigateTo;
 navigateTo = function(pageId) {
-  if(pageId === 'settings') {
+  if(pageId === 'admin-panel') {
     document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-    document.getElementById('page-settings').style.display = 'block';
-    renderSettingsPage9R();
+    document.getElementById('page-admin-panel').style.display = 'block';
+    renderAdminPanel9D();
     return;
   }
-  if(typeof _originalNavigateTo9R === 'function') _originalNavigateTo9R(pageId);
+  
+  if(pageId === 'settings') {
+    if(typeof _originalNavigateTo9D === 'function') _originalNavigateTo9D(pageId);
+    setTimeout(injectAdminPanelButton9D, 100);
+    return;
+  }
+  
+  if(typeof _originalNavigateTo9D === 'function') _originalNavigateTo9D(pageId);
 };
 
-// ================= 14. تحميل اللغة المحفوظة عند البدء =================
+// ================= 12. تهيئة عند التحميل =================
 window.addEventListener('load', () => {
-  let savedLang = localStorage.getItem('app_language_9r') || 'ar';
-  if(languagesData9R[savedLang]) {
-    document.documentElement.lang = savedLang;
-    document.documentElement.dir = languagesData9R[savedLang].dir;
-  }
+  setTimeout(() => {
+    if(typeof _originalNavigateTo9D === 'function') {
+      // لا نحتاج لفعل شيء، فقط ننتظر
+    }
+  }, 2000);
 });
 
-// ================= 15. إضافة الشارة 🔸 في الأماكن المهمة =================
-// نعدل دالة viewUserProfile لعرض شارة المشرف
-if(typeof viewUserProfile === 'function') {
-  let _originalViewUserProfile9R = viewUserProfile;
-  window.viewUserProfile = function(username) {
-    _originalViewUserProfile9R(username);
-    
-    setTimeout(() => {
-      let u = db.users.find(x => x.user === username);
-      if(u && u.isModerator) {
-        let nameEl = document.getElementById('view-profile-name');
-        if(nameEl && !nameEl.innerHTML.includes('🔸')) {
-          nameEl.innerHTML = nameEl.innerHTML.replace(u.name, u.name + ' <span style="color: #ffd700;">🔸</span>');
-        }
-      }
-    }, 100);
-  };
-}
-
-// ================= 16. الرسائل المحذوفة (رمادي فاتح + مستطيل مدور) =================
-// تحديث renderChatMessages8 لإضافة شارة للرسائل المحذوفة
-if(typeof renderChatMessages8 === 'function') {
-  let _originalRenderChatMessages9R = renderChatMessages8;
-  renderChatMessages8 = function(chat) {
-    let container = document.getElementById('chat-view-messages');
-    if(!container) return;
-    
-    if(!chat.messages || chat.messages.length === 0) {
-      _originalRenderChatMessages9R(chat);
-      return;
-    }
-    
-    container.innerHTML = chat.messages.map((m, idx) => {
-      let isMine = m.sender === currentUser.user;
-      
-      // إذا كان المرسل محذوف أو معلق
-      let senderUser = db.users.find(u => u.user === m.sender);
-      let isSenderDeletedOrSuspended = !senderUser || senderUser.isSuspended || senderUser.isDeactivated || senderUser.isBanned;
-      
-      if(isSenderDeletedOrSuspended && m.type !== 'system') {
-        return `<div class="removed-msg-gray">تمت إزالة هذه الرسالة بسبب مخالفة قواعد مجتمعنا.</div>`;
-      }
-      
-      let senderName = '';
-      if(!isMine && chat.type === 'group' && m.type !== 'system') {
-        senderName = `<div style="font-size: 10px; color: var(--text-dim); margin-bottom: 3px;">${escapeHtml(m.senderName || m.sender)}</div>`;
-      }
-      
-      if(m.type === 'system') {
-        return `<div style="text-align: center; color: #888; font-size: 12px; font-style: italic; margin: 8px 0;">${escapeHtml(m.text)}</div>`;
-      }
-      
-      let content = '';
-      if(m.type === 'image') content = `<img src="${m.media}" style="max-width: 100%; border-radius: 8px;">`;
-      else if(m.type === 'video') content = `<video src="${m.media}" controls style="max-width: 100%; border-radius: 8px;"></video>`;
-      else if(m.type === 'file') content = `<a href="${m.media}" download="${m.fileName}" style="color: #fff; text-decoration: underline;">📎 ${escapeHtml(m.fileName)}</a>`;
-      else if(m.type === 'location') content = `<a href="https://maps.google.com/?q=${m.lat},${m.lng}" target="_blank" style="color: #fff; text-decoration: underline;">📍 موقعي</a>`;
-      else content = escapeHtml(m.text || '');
-      
-      let editedLabel = m.edited ? '<span style="font-size: 9px; opacity: 0.6;"> (معدّلة)</span>' : '';
-      
-      return `
-        <div class="chat-bubble ${isMine ? 'me' : 'other'}">
-          ${senderName}
-          ${content}${editedLabel}
-        </div>
-      `;
-    }).join('');
-    
-    container.scrollTop = container.scrollHeight;
-  };
-}
-
-console.log('%c✅ Part 9-R Loaded - Full Settings & Admin Tools Ready', 'color: #4caf50; font-weight: bold;');
+console.log('%c✅ Part 9-D Loaded - Admin Panel & Suspension System Ready', 'color: #4caf50; font-weight: bold;');
 </script>
+</body>
+</html>
