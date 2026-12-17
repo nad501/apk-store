@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>Rat-Man47</title>
+<style>
+:root{--bg:#101014;--panel:#19191f;--panel2:#22222b;--red:#e53945;--text:#f5f5f7;--muted:#a5a5b2;--line:#30303a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--red);color:white}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}button.danger{background:#8f202a}
+header{position:sticky;top:0;z-index:10;background:#15151bf2;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:.4px}.brand b{color:var(--red)}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--muted);font-size:.9rem}
+input,textarea,select{width:100%;background:#111116;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin:6px 0}
+textarea{min-height:82px;resize:vertical}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0}
+.tabs button{white-space:nowrap}.tabs button.active{outline:2px solid #ff8b92}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#17171df5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);padding:7px 8px;font-size:.78rem;min-width:54px}nav button.active{color:white;background:#3a2026}
+.avatar{width:42px;height:42px;border-radius:50%;background:#42232a;display:grid;place-items:center;border:2px solid var(--red);font-weight:800}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.post-actions button{font-size:.85rem}
+.badge{font-size:.75rem;color:#ff9ca3;border:1px solid #74313a;border-radius:20px;padding:3px 8px}
+.hidden{display:none!important}.message{padding:9px 12px;border-radius:12px;background:var(--panel2);margin:7px 0;max-width:85%}.message.mine{margin-right:auto;background:#51252d}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#292932;padding:10px 16px;border-radius:12px;z-index:50;display:none}
+footer small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="brand">RAT-<b>MAN47</b></div><div class="row"><span id="onlineState" class="badge">متصل محليًا</span><button class="secondary" onclick="showPage('settings')">⚙</button></div></header>
+<div id="toast"></div>
+<main>
+<section id="page-home" class="page active">
+  <div class="row between"><h2>الرئيسية</h2><span class="muted">آخر المنشورات</span></div>
+  <div class="card"><div class="row"><div class="avatar">R</div><div style="flex:1"><textarea id="postText" placeholder="بماذا تفكر؟"></textarea><button onclick="addPost()">نشر</button></div></div></div>
+  <div id="feed"></div>
+</section>
+<section id="page-reels" class="page"><h2>Reels</h2><div class="card"><p>مساحة المقاطع القصيرة.</p><input id="reelTitle" placeholder="وصف المقطع"><input id="reelUrl" placeholder="رابط فيديو https:// (اختياري)"><button onclick="addReel()">إضافة مقطع</button></div><div id="reelsList"></div></section>
+<section id="page-groups" class="page"><h2>المجموعات العامة</h2><div class="card"><input id="groupName" placeholder="اسم المجموعة"><button onclick="addGroup()">إنشاء مجموعة</button></div><div id="groupsList"></div></section>
+<section id="page-chat" class="page"><h2>المحادثات</h2><div class="card"><div id="chatLog" aria-live="polite"></div><textarea id="chatInput" placeholder="اكتب رسالة..."></textarea><div class="row between"><span id="typing" class="muted"></span><button onclick="sendMessage()">إرسال</button></div></div></section>
+<section id="page-profile" class="page"><h2>الملف الشخصي</h2><div class="card"><div class="row"><div class="avatar">R</div><div><strong id="profileName">مستخدم Rat-Man47</strong><div class="muted" id="profileHandle">@ratman47</div></div></div><input id="nameEdit" placeholder="الاسم"><input id="handleEdit" placeholder="اسم المستخدم"><button onclick="saveProfile()">حفظ التعديلات</button></div><div class="card"><h3>منشوراتي</h3><div id="myPosts"></div></div></section>
+<section id="page-settings" class="page"><h2>الإعدادات</h2><div class="card"><h3>المظهر</h3><p class="muted">واجهة داكنة مع لون أحمر.</p><button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button> <button class="danger" onclick="resetData()">مسح البيانات المحلية</button></div><div class="card"><h3>الأمان</h3><p class="muted">هذه النسخة تحفظ البيانات محليًا في المتصفح. لا تستخدمها لتخزين كلمات المرور أو بيانات حساسة. يلزم ربط خادم موثوق ومصادقة آمنة قبل النشر العام.</p></div></section>
+<section id="page-hacking" class="page"><h2>مركز الأمان والتوعية</h2><div class="card"><h3>فحص ممارسات الأمان</h3><ul><li>استخدم كلمة مرور فريدة ومصادقة متعددة العوامل.</li><li>لا تدخل بياناتك في روابط غير موثوقة.</li><li>لا تشارك رموز الجلسات أو مفاتيح الوصول.</li><li>احتفظ بنسخة احتياطية قبل إعادة ضبط جهازك.</li></ul><p class="muted">تم استبدال الأدوات التي تجمع كلمات المرور أو تحذف الملفات أو تستهدف حسابات الآخرين بإرشادات دفاعية.</p></div></section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')">⌂<br>الرئيسية</button>
+<button data-page="reels" onclick="showPage('reels')">▶<br>Reels</button>
+<button data-page="groups" onclick="showPage('groups')">♧<br>مجموعات</button>
+<button data-page="chat" onclick="showPage('chat')">✉<br>دردشة</button>
+<button data-page="profile" onclick="showPage('profile')">●<br>ملفي</button>
+</nav>
+<script>
+'use strict';
+const STORAGE_KEY='ratman47_integrated_v1';
+const emptyDB=()=>({posts:[],reels:[],groups:[],messages:[],profile:{name:'مستخدم Rat-Man47',handle:'ratman47'}});
+let db=loadDB();
+function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?{...emptyDB(),...JSON.parse(raw)}:emptyDB()}catch(e){return emptyDB()}}
+function saveDB(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));return true}catch(e){toast('تعذر الحفظ في مساحة المتصفح');return false}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeUrl(value){try{const u=new URL(value);return ['https:'].includes(u.protocol)?u.href:null}catch{return null}}
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='home')renderFeed();if(name==='reels')renderReels();if(name==='groups')renderGroups();if(name==='chat')renderChat();if(name==='profile')renderProfile();if(name==='hacking'){}}
+function addPost(){const field=document.getElementById('postText'),text=field.value.trim();if(!text)return toast('اكتب شيئًا أولًا');db.posts.unshift({id:crypto.randomUUID?.()||String(Date.now()),text,createdAt:Date.now(),likes:0});field.value='';saveDB();renderFeed();toast('تم نشر المنشور محليًا')}
+function likePost(id){const p=db.posts.find(x=>x.id===id);if(p){p.likes=(p.likes||0)+1;saveDB();renderFeed()}}
+function renderFeed(){const f=document.getElementById('feed');f.innerHTML=db.posts.map(p=>`<article class="card"><div class="row between"><strong>${esc(db.profile.name)}</strong><span class="muted">${new Date(p.createdAt).toLocaleString('ar')}</span></div><p>${esc(p.text)}</p><div class="post-actions"><button class="secondary" onclick="likePost('${esc(p.id)}')">♥ ${p.likes||0}</button></div></article>`).join('')||'<p class="muted">لا توجد منشورات بعد.</p>';renderMyPosts()}
+function addReel(){const title=document.getElementById('reelTitle').value.trim(),url=document.getElementById('reelUrl').value.trim();if(!title&&!url)return toast('أضف وصفًا أو رابطًا');db.reels.unshift({id:String(Date.now()),title,url:safeUrl(url),createdAt:Date.now()});saveDB();renderReels();toast('تمت الإضافة')}
+function renderReels(){document.getElementById('reelsList').innerHTML=db.reels.map(r=>`<div class="card"><strong>${esc(r.title||'مقطع')}</strong>${r.url?`<p><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">فتح الفيديو</a></p>`:''}</div>`).join('')||'<p class="muted">لا توجد مقاطع.</p>'}
+function addGroup(){const n=document.getElementById('groupName').value.trim();if(!n)return toast('اكتب اسم المجموعة');db.groups.push({id:String(Date.now()),name:n});saveDB();renderGroups();document.getElementById('groupName').value=''}
+function renderGroups(){document.getElementById('groupsList').innerHTML=db.groups.map(g=>`<div class="card row between"><strong>${esc(g.name)}</strong><span class="badge">مجموعة</span></div>`).join('')||'<p class="muted">لا توجد مجموعات بعد.</p>'}
+function sendMessage(){const el=document.getElementById('chatInput'),t=el.value.trim();if(!t)return;db.messages.push({id:String(Date.now()),text:t,createdAt:Date.now()});el.value='';saveDB();renderChat()}
+function renderChat(){document.getElementById('chatLog').innerHTML=db.messages.map(m=>`<div class="message mine">${esc(m.text)}<div class="muted">${new Date(m.createdAt).toLocaleTimeString('ar')}</div></div>`).join('')||'<p class="muted">لا توجد رسائل بعد.</p>'}
+function renderProfile(){document.getElementById('profileName').textContent=db.profile.name;document.getElementById('profileHandle').textContent='@'+db.profile.handle;document.getElementById('nameEdit').value=db.profile.name;document.getElementById('handleEdit').value=db.profile.handle;renderMyPosts()}
+function renderMyPosts(){const el=document.getElementById('myPosts');if(el)el.innerHTML=db.posts.slice(0,5).map(p=>`<p>${esc(p.text)}</p>`).join('')||'<span class="muted">لا توجد منشورات.</span>'}
+function saveProfile(){db.profile.name=document.getElementById('nameEdit').value.trim()||db.profile.name;db.profile.handle=(document.getElementById('handleEdit').value.trim().replace(/^@/,'')||db.profile.handle);saveDB();renderProfile();toast('تم حفظ الملف الشخصي')}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rat-man47-backup.json';a.click();URL.revokeObjectURL(url)}
+function resetData(){if(!confirm('هل تريد مسح بيانات Rat-Man47 المحلية من هذا المتصفح؟'))return;db=emptyDB();saveDB();renderFeed();renderReels();renderGroups();renderChat();renderProfile();toast('تم مسح البيانات المحلية')}
+document.getElementById('chatInput').addEventListener('input',()=>{document.getElementById('typing').textContent=document.getElementById('chatInput').value?'تكتب رسالة…':''});
+renderFeed();renderReels();renderGroups();renderChat();renderProfile();
+</script>
+</body></html>
