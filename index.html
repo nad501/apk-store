@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Rat-Man47</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0a0a0f;--panel:#15151e;--panel2:#1d1d29;--line:#303040;--red:#e53935;--gold:#f0b429;--text:#f7f7fb;--muted:#9b9bab;--green:#35b879}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit}.hidden{display:none!important}
+    .wrap{max-width:760px;margin:auto;padding:14px}.brand{font-size:28px;font-weight:900;color:var(--red);text-align:center;margin:12px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+    .field{width:100%;background:#0e0e15;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px;margin:7px 0;outline:none}
+    .field:focus{border-color:var(--red)}textarea.field{min-height:95px;resize:vertical}
+    .btn{border:0;border-radius:10px;padding:12px 16px;background:var(--red);color:white;font-weight:700}
+    .btn.secondary{background:#272735;border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#171717}.btn:disabled{opacity:.55;cursor:wait}
+    .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1}
+    .muted{color:var(--muted);font-size:13px}.small{font-size:12px}.error{color:#ff7777}.success{color:#65d69c}
+    .auth{max-width:430px;margin:7vh auto;padding:18px}.auth .btn{width:100%;margin-top:8px}
+    .tabs{display:flex;gap:7px;overflow:auto;padding:9px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+    .tabs button{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:10px}
+    .tabs button.active{background:var(--red);border-color:var(--red)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+    .topbar strong{color:var(--red);font-size:21px}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#333;display:grid;place-items:center;border:2px solid var(--gold);overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover}.avatar.big{width:105px;height:105px;margin:auto}
+    .post-head{display:flex;align-items:center;gap:10px}.post-content{white-space:pre-wrap;line-height:1.7;margin:12px 0}
+    .media{max-width:100%;max-height:440px;border-radius:12px;display:block;margin:10px auto}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+    .actions button{background:transparent;color:var(--muted);border:0;padding:6px}.actions button:hover{color:var(--red)}
+    .item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:#15151e;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:8}
+    .bottom button{background:none;border:0;color:var(--muted);font-size:12px;display:grid;gap:4px;justify-items:center}.bottom button.active{color:var(--red)}
+    main{padding-bottom:82px}.pill{border-radius:99px;background:#292938;padding:4px 9px;font-size:12px;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:20}.modal-box{width:min(100%,520px);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+    .profile-cover{height:125px;background:linear-gradient(120deg,#282832,#541b1b);border-radius:12px;margin-bottom:-48px}
+    .profile-top{text-align:center;padding-top:0}.profile-top .avatar{position:relative}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.empty{text-align:center;color:var(--muted);padding:28px}
+    @media(min-width:650px){.bottom{left:calc(50% - 380px);right:calc(50% - 380px);border-radius:14px 14px 0 0}}
+  </style>
+</head>
+<body>
+  <section id="auth-screen" class="auth">
+    <div class="brand">Rat-Man47</div>
+    <div class="panel" id="login-box">
+      <h2>تسجيل الدخول</h2>
+      <input id="login-id" class="field" autocomplete="username" placeholder="البريد الإلكتروني أو رقم الهاتف">
+      <input id="login-password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+      <button class="btn" id="login-btn" onclick="login()">دخول</button>
+      <button class="btn secondary" onclick="showAuth('signup-box')">إنشاء حساب</button>
+      <button class="btn secondary" onclick="showAuth('reset-box')">نسيت كلمة المرور؟</button>
+      <p class="muted">تسجيل الدخول باسم المستخدم غير مفعّل؛ Supabase Auth يتطلب البريد الإلكتروني أو الهاتف.</p>
+    </div>
+    <div class="panel hidden" id="signup-box">
+      <h2>إنشاء حساب</h2>
+      <input id="signup-name" class="field" placeholder="الاسم الظاهر">
+      <input id="signup-username" class="field" placeholder="اسم المستخدم (إنجليزي وأرقام وشرطة سفلية)">
+      <select id="signup-gender" class="field"><option value="">الجنس (اختياري)</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="none">أفضل عدم الإفصاح</option></select>
+      <input id="signup-contact" class="field" placeholder="البريد الإلكتروني أو رقم الهاتف">
+      <input id="signup-password" class="field" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)">
+      <div id="password-meter" class="muted">قوة كلمة المرور: —</div>
+      <button class="btn" id="signup-btn" onclick="signup()">إنشاء حسابي</button>
+      <button class="btn secondary" onclick="showAuth('login-box')">رجوع</button>
+      <p class="muted">سياسة البيانات: لا نطلب الوصول إلى ملفات الجهاز أو إشعاراته إلا عند استخدام ميزة تتطلب ذلك.</p>
+    </div>
+    <div class="panel hidden" id="reset-box">
+      <h2>استعادة الحساب</h2>
+      <input id="reset-contact" class="field" placeholder="البريد الإلكتروني">
+      <button class="btn" onclick="resetPassword()">إرسال رابط الاستعادة</button>
+      <button class="btn secondary" onclick="showAuth('login-box')">رجوع</button>
+    </div>
+    <p id="auth-message" class="muted"></p>
+  </section>
+
+  <section id="app-screen" class="hidden">
+    <header class="topbar"><strong>Rat-Man47</strong><div class="row"><span id="header-name" class="small"></span><button class="avatar" id="header-avatar" onclick="navigate('profile')">👤</button></div></header>
+    <main class="wrap">
+      <nav class="tabs" id="top-tabs">
+        <button data-page="home" class="active" onclick="navigate('home')">الرئيسية</button>
+        <button data-page="groups" onclick="navigate('groups')">المجموعات</button>
+        <button data-page="friends" onclick="navigate('friends')">الأصدقاء</button>
+        <button data-page="chats" onclick="navigate('chats')">الدردشات</button>
+        <button data-page="notifications" onclick="navigate('notifications')">الإشعارات</button>
+        <button data-page="settings" onclick="navigate('settings')">الإعدادات</button>
+      </nav>
+      <section id="page-home" class="page">
+        <div class="panel"><textarea id="post-content" class="field" placeholder="بماذا تفكر؟"></textarea><div class="row between"><select id="post-visibility" class="field grow"><option value="public">عام</option><option value="followers">المتابعون</option><option value="private">خاص</option></select><button class="btn" onclick="createPost()">نشر</button></div></div>
+        <div id="feed"><div class="empty">جارٍ تحميل المنشورات…</div></div>
+      </section>
+      <section id="page-profile" class="page hidden"></section>
+      <section id="page-friends" class="page hidden">
+        <div class="panel"><h3>البحث عن الأشخاص</h3><div class="row"><input id="people-search" class="field grow" placeholder="اسم المستخدم أو الاسم"><button class="btn" onclick="searchPeople()">بحث</button></div><div id="people-results"></div></div>
+        <div class="panel"><h3>طلبات الصداقة</h3><div id="friend-requests"></div></div>
+        <div class="panel"><h3>أصدقائي</h3><div id="friend-list"></div></div>
+      </section>
+      <section id="page-groups" class="page hidden">
+        <div class="panel"><h3>إنشاء مجموعة</h3><input id="group-name" class="field" placeholder="اسم المجموعة"><textarea id="group-description" class="field" placeholder="وصف المجموعة"></textarea><select id="group-privacy" class="field"><option value="public">عامة</option><option value="private">خاصة</option></select><button class="btn" onclick="createGroup()">إنشاء</button></div>
+        <div id="groups-list"></div>
+      </section>
+      <section id="page-chats" class="page hidden">
+        <div class="panel"><h3>بدء محادثة</h3><input id="chat-username" class="field" placeholder="اسم المستخدم"><button class="btn" onclick="startConversation()">فتح المحادثة</button></div>
+        <div id="conversations-list"></div><div id="chat-view" class="panel hidden"></div>
+      </section>
+      <section id="page-notifications" class="page hidden"><div id="notifications-list"></div></section>
+      <section id="page-settings" class="page hidden">
+        <div class="panel"><h3>إعدادات الحساب</h3><label>اللغة</label><select id="setting-language" class="field"><option value="ar">العربية</option><option value="en">English</option></select><label>الخصوصية</label><select id="setting-private" class="field"><option value="false">حساب عام</option><option value="true">حساب خاص</option></select><button class="btn" onclick="saveSettings()">حفظ الإعدادات</button></div>
+        <div class="panel"><h3>الجلسة</h3><button class="btn secondary" onclick="logout()">تسجيل الخروج</button></div>
+      </section>
+    </main>
+    <nav class="bottom">
+      <button onclick="navigate('home')" data-nav="home" class="active">⌂<span>الرئيسية</span></button>
+      <button onclick="navigate('groups')" data-nav="groups">▦<span>المجموعات</span></button>
+      <button onclick="navigate('friends')" data-nav="friends">♧<span>الأصدقاء</span></button>
+      <button onclick="navigate('chats')" data-nav="chats">✉<span>الدردشات</span></button>
+      <button onclick="navigate('notifications')" data-nav="notifications">♢<span>الإشعارات</span></button>
+      <button onclick="navigate('profile')" data-nav="profile">◉<span>ملفي</span></button>
+    </nav>
+  </section>
+
+  <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modal-content"></div></div>
+  <div id="toast" class="modal hidden" style="inset:auto 12px 85px;display:block;background:transparent;pointer-events:none"><div class="modal-box" style="max-width:420px;margin:auto;text-align:center" id="toast-text"></div></div>
+
+<script>
+'use strict';
+const SUPABASE_URL = 'https://msnxdfjjdtqcmbrbneuw.supabase.co';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE';
+const BUCKETS = {avatar:'ratman-avatars', cover:'ratman-covers', post:'ratman-posts', story:'ratman-stories', chat:'ratman-chat'};
+let sb, sessionUser=null, profile=null, activeConversation=null, realtimeChannels=[];
+
+function $(id){return document.getElementById(id)}
+function escapeHtml(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(message){$('toast-text').textContent=message;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function showMessage(message,isError=false){$('auth-message').textContent=message;$('auth-message').className=isError?'error':'success'}
+function showAuth(id){['login-box','signup-box','reset-box'].forEach(x=>$(x).classList.toggle('hidden',x!==id));showMessage('')}
+function setBusy(id,busy,label){const b=$(id);if(!b)return;b.disabled=busy;if(busy){b.dataset.label=b.textContent;b.textContent=label||'جارٍ التنفيذ…'}else{b.textContent=b.dataset.label||b.textContent}}
+function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+function isPhone(v){return /^\+?[0-9]{8,15}$/.test(v.replace(/[\s()-]/g,''))}
+function initSupabase(){if(!window.supabase){showMessage('تعذر تحميل مكتبة Supabase. تحقق من الاتصال بالإنترنت.',true);return false}
+ if(SUPABASE_ANON_KEY.includes('PASTE_')){showMessage('أضف مفتاح Supabase Publishable/anon في متغير SUPABASE_ANON_KEY داخل الملف.',true);return false}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});return true}
+async function login(){if(!sb&&!initSupabase())return;const ident=$('login-id').value.trim(),password=$('login-password').value;if(!ident||!password)return showMessage('أدخل بيانات الدخول.',true);setBusy('login-btn',true,'جارٍ الدخول…');
+ try{const credentials=isEmail(ident)?{email:ident,password}:{phone:ident,password};const {data,error}=await sb.auth.signInWithPassword(credentials);if(error)throw error;await enterApp(data.user)}catch(e){showMessage(e.message||'تعذر تسجيل الدخول.',true)}finally{setBusy('login-btn',false)}}
+async function signup(){if(!sb&&!initSupabase())return;const display_name=$('signup-name').value.trim(),username=$('signup-username').value.trim().toLowerCase(),contact=$('signup-contact').value.trim(),password=$('signup-password').value,gender=$('signup-gender').value;
+ if(!display_name||!/^([a-z0-9_]){3,24}$/.test(username)||!contact||password.length<8)return showMessage('تحقق من الاسم واسم المستخدم ووسيلة الاتصال وكلمة المرور (8 أحرف على الأقل).',true);
+ if(!isEmail(contact)&&!isPhone(contact))return showMessage('اكتب بريداً إلكترونياً صحيحاً أو رقماً دولياً.',true);
+ setBusy('signup-btn',true,'جارٍ إنشاء الحساب…');
+ try{const payload={password,options:{data:{username,display_name,gender}}};if(isEmail(contact))payload.email=contact;else payload.phone=contact;
+ const {data,error}=await sb.auth.signUp(payload);if(error)throw error;
+ if(data.session){await enterApp(data.user)}else{showMessage(isEmail(contact)?'تم إنشاء الطلب. افتح رسالة التأكيد ثم سجّل الدخول.':'تم إرسال رمز التحقق إلى هاتفك. أكمل التحقق من Supabase Auth.');showAuth('login-box')}
+ }catch(e){showMessage(e.message||'فشل إنشاء الحساب.',true)}finally{setBusy('signup-btn',false)}}
+async function resetPassword(){if(!sb&&!initSupabase())return;const email=$('reset-contact').value.trim();if(!isEmail(email))return showMessage('أدخل البريد الإلكتروني المسجل.',true);try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;showMessage('تم إرسال رابط الاستعادة إذا كان البريد مسجلاً.')}catch(e){showMessage(e.message,true)}}
+async function enterApp(user){sessionUser=user;const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;$('auth-screen').classList.add('hidden');$('app-screen').classList.remove('hidden');$('header-name').textContent=profile.display_name||profile.username;setAvatar($('header-avatar'),profile.avatar_url);await loadFeed();await loadNotifications();subscribeRealtime();if(!profile.bio&&!profile.location)openProfileEditor(true)}
+function setAvatar(el,url){el.innerHTML=url?`<img src="${escapeHtml(url)}" alt="">`:'👤'}
+function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
+ if(page==='profile')renderProfile(sessionUser.id);if(page==='friends')loadFriends();if(page==='groups')loadGroups();if(page==='chats')loadConversations();if(page==='notifications')loadNotifications();if(page==='settings')loadSettings()}
+function postCard(p){const u=p.profiles||{};const media=p.media_url?(/video/.test(p.media_type||'')?`<video class="media" controls src="${escapeHtml(p.media_url)}"></video>`:`<img class="media" src="${escapeHtml(p.media_url)}" alt="">`):'';return `<article class="panel"><div class="post-head"><div class="avatar">${u.avatar_url?`<img src="${escapeHtml(u.avatar_url)}">`:'👤'}</div><div><b>${escapeHtml(u.display_name||u.username||'حساب')}</b><div class="muted">@${escapeHtml(u.username||'')}</div></div><span class="grow"></span><span class="pill">${escapeHtml(p.visibility)}</span></div><div class="post-content">${escapeHtml(p.content)}</div>${media}<div class="actions"><button onclick="toggleReaction('${p.id}')">♥ تفاعل (${p.reaction_count||0})</button><button onclick="openComments('${p.id}')">تعليقات</button><button onclick="savePost('${p.id}')">حفظ</button></div><div class="muted small">${new Date(p.created_at).toLocaleString('ar')}</div></article>`}
+async function loadFeed(){const {data,error}=await sb.from('posts').select('*,profiles(username,display_name,avatar_url)').is('deleted_at',null).order('created_at',{ascending:false}).limit(40);if(error){$('feed').innerHTML=`<div class="panel error">${escapeHtml(error.message)}</div>`;return}$('feed').innerHTML=data.length?data.map(postCard).join(''):'<div class="empty">لا توجد منشورات بعد.</div>'}
+async function createPost(){const content=$('post-content').value.trim(),visibility=$('post-visibility').value;if(!content)return toast('اكتب محتوى المنشور أولاً.');const {error}=await sb.from('posts').insert({user_id:sessionUser.id,content,visibility});if(error)return toast(error.message);$('post-content').value='';toast('تم نشر المنشور.');loadFeed()}
+async function toggleReaction(postId){const {data,error}=await sb.from('post_reactions').select('post_id').eq('post_id',postId).eq('user_id',sessionUser.id).maybeSingle();if(error)return toast(error.message);const result=data?await sb.from('post_reactions').delete().eq('post_id',postId).eq('user_id',sessionUser.id):await sb.from('post_reactions').insert({post_id:postId,user_id:sessionUser.id,reaction:'like'});if(result.error)return toast(result.error.message);loadFeed()}
+async function savePost(postId){const {error}=await sb.from('saved_posts').upsert({user_id:sessionUser.id,post_id:postId},{onConflict:'user_id,post_id'});toast(error?error.message:'تم حفظ المنشور.')}
+async function openComments(postId){const {data,error}=await sb.from('comments').select('*,profiles(username,display_name)').eq('post_id',postId).is('deleted_at',null).order('created_at');if(error)return toast(error.message);openModal(`<h3>التعليقات</h3><div>${data.map(c=>`<div class="item"><b>${escapeHtml(c.profiles?.display_name||c.profiles?.username)}</b><p>${escapeHtml(c.content)}</p></div>`).join('')||'<p class="empty">لا توجد تعليقات بعد.</p>'}</div><textarea id="comment-text" class="field" placeholder="اكتب تعليقك"></textarea><button class="btn" onclick="sendComment('${postId}')">إرسال</button>`)}
+async function sendComment(postId){const content=$('comment-text').value.trim();if(!content)return;const {error}=await sb.from('comments').insert({post_id:postId,user_id:sessionUser.id,content});if(error)return toast(error.message);closeModal();toast('تم إضافة التعليق.')}
+async function renderProfile(userId){const {data,error}=await sb.from('profiles').select('*').eq('id',userId).single();if(error)return toast(error.message);const {data:posts}=await sb.from('posts').select('*').eq('user_id',userId).is('deleted_at',null).order('created_at',{ascending:false}).limit(30);const own=userId===sessionUser.id;
+ $('page-profile').innerHTML=`<div class="panel"><div class="profile-cover"></div><div class="profile-top"><div class="avatar big">${data.avatar_url?`<img src="${escapeHtml(data.avatar_url)}">`:'👤'}</div><h2>${escapeHtml(data.display_name)}</h2><p class="muted">@${escapeHtml(data.username)} ${data.is_verified?'✓':''}</p><p>${escapeHtml(data.bio||'')}</p><p class="muted">${escapeHtml(data.location||'')}</p>${own?'<button class="btn" onclick="openProfileEditor()">تعديل الملف الشخصي</button><button class="btn gold" onclick="uploadAvatar()">تغيير الصورة</button>':`<button class="btn" onclick="sendFriendRequest('${data.id}')">إضافة صديق</button><button class="btn secondary" onclick="openDirectChat('${data.id}')">مراسلة</button>`}</div></div><h3>المنشورات</h3>${(posts||[]).map(p=>postCard({...p,profiles:data})).join('')||'<div class="empty">لا توجد منشورات.</div>'}`}
+function openProfileEditor(first=false){openModal(`<h3>تعديل الملف الشخصي</h3><input id="edit-display" class="field" value="${escapeHtml(profile.display_name||'')}" placeholder="الاسم الظاهر"><textarea id="edit-bio" class="field" maxlength="700" placeholder="السيرة الذاتية">${escapeHtml(profile.bio||'')}</textarea><input id="edit-location" class="field" value="${escapeHtml(profile.location||'')}" placeholder="مكان الإقامة"><input id="edit-website" class="field" value="${escapeHtml(profile.website||'')}" placeholder="الموقع الإلكتروني"><button class="btn" onclick="saveProfile()">حفظ</button>${first?'':'<button class="btn secondary" onclick="closeModal()">إلغاء</button>'}`)}
+async function saveProfile(){const patch={display_name:$('edit-display').value.trim(),bio:$('edit-bio').value.trim(),location:$('edit-location').value.trim(),website:$('edit-website').value.trim()};const {data,error}=await sb.from('profiles').update(patch).eq('id',sessionUser.id).select().single();if(error)return toast(error.message);profile=data;$('header-name').textContent=profile.display_name;closeModal();renderProfile(sessionUser.id);toast('تم حفظ الملف الشخصي.')}
+async function uploadAvatar(){const pick=document.createElement('input');pick.type='file';pick.accept='image/jpeg,image/png,image/webp,image/gif';pick.onchange=async()=>{const file=pick.files[0];if(!file)return;if(file.size>5*1024*1024)return toast('حجم الصورة يتجاوز 5MB.');const ext=file.name.split('.').pop().toLowerCase(),path=`${sessionUser.id}/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await sb.storage.from(BUCKETS.avatar).upload(path,file,{upsert:false,contentType:file.type});if(upErr)return toast(upErr.message);const {data}=sb.storage.from(BUCKETS.avatar).getPublicUrl(path);const {data:updated,error}=await sb.from('profiles').update({avatar_url:data.publicUrl}).eq('id',sessionUser.id).select().single();if(error)return toast(error.message);profile=updated;setAvatar($('header-avatar'),profile.avatar_url);renderProfile(sessionUser.id);toast('تم تحديث الصورة.')} ;pick.click()}
+async function searchPeople(){const q=$('people-search').value.trim();if(!q)return;const {data,error}=await sb.from('profiles').select('id,username,display_name,avatar_url').or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).neq('id',sessionUser.id).limit(20);if(error)return toast(error.message);$('people-results').innerHTML=data.map(u=>`<div class="item row"><b class="grow">${escapeHtml(u.display_name)} (@${escapeHtml(u.username)})</b><button class="btn" onclick="sendFriendRequest('${u.id}')">إضافة</button><button class="btn secondary" onclick="openDirectChat('${u.id}')">مراسلة</button></div>`).join('')||'<p class="empty">لا توجد نتائج.</p>'}
+async function sendFriendRequest(receiver){const {error}=await sb.from('friend_requests').upsert({sender_id:sessionUser.id,receiver_id:receiver,status:'pending'},{onConflict:'sender_id,receiver_id'});toast(error?error.message:'تم إرسال طلب الصداقة.')}
+async function loadFriends(){const {data:requests,error}=await sb.from('friend_requests').select('id,sender_id,profiles!friend_requests_sender_id_fkey(username,display_name)').eq('receiver_id',sessionUser.id).eq('status','pending');$('friend-requests').innerHTML=error?escapeHtml(error.message):(requests||[]).map(r=>`<div class="item row"><span class="grow">${escapeHtml(r.profiles?.display_name||r.profiles?.username)}</span><button class="btn" onclick="answerFriend('${r.id}','accepted')">قبول</button><button class="btn secondary" onclick="answerFriend('${r.id}','rejected')">رفض</button></div>`).join('')||'<p class="muted">لا توجد طلبات جديدة.</p>';
+ const {data:follows}=await sb.from('follows').select('following_id,profiles!follows_following_id_fkey(username,display_name)').eq('follower_id',sessionUser.id);$('friend-list').innerHTML=(follows||[]).map(f=>`<div class="item">${escapeHtml(f.profiles?.display_name||f.profiles?.username)}</div>`).join('')||'<p class="muted">لا تتابع أي حساب بعد.</p>'}
+async function answerFriend(id,status){const {error}=await sb.from('friend_requests').update({status}).eq('id',id);if(error)return toast(error.message);if(status==='accepted'){const {data:r}=await sb.from('friend_requests').select('sender_id,receiver_id').eq('id',id).single();await sb.from('follows').upsert([{follower_id:r.sender_id,following_id:r.receiver_id},{follower_id:r.receiver_id,following_id:r.sender_id}])}loadFriends()}
+async function createGroup(){const name=$('group-name').value.trim();if(!name)return toast('أدخل اسم المجموعة.');const {data,error}=await sb.from('groups').insert({owner_id:sessionUser.id,name,description:$('group-description').value.trim(),privacy:$('group-privacy').value}).select().single();if(error)return toast(error.message);await sb.from('group_members').insert({group_id:data.id,user_id:sessionUser.id,role:'owner'});$('group-name').value='';$('group-description').value='';loadGroups();toast('تم إنشاء المجموعة.')}
+async function loadGroups(){const {data,error}=await sb.from('groups').select('id,name,description,privacy,owner_id').order('created_at',{ascending:false}).limit(50);$('groups-list').innerHTML=error?`<p class="error">${escapeHtml(error.message)}</p>`:(data||[]).map(g=>`<div class="panel"><b>${escapeHtml(g.name)}</b><p class="muted">${escapeHtml(g.description)}</p><span class="pill">${escapeHtml(g.privacy)}</span><button class="btn secondary" onclick="joinGroup('${g.id}')">انضمام</button></div>`).join('')||'<div class="empty">لا توجد مجموعات.</div>'}
+async function joinGroup(id){const {error}=await sb.from('group_members').upsert({group_id:id,user_id:sessionUser.id,role:'member'},{onConflict:'group_id,user_id'});toast(error?error.message:'تم الانضمام للمجموعة.')}
+async function startConversation(){const username=$('chat-username').value.trim().toLowerCase();if(!username)return;const {data:user,error}=await sb.from('profiles').select('id,username').eq('username',username).single();if(error)return toast('لم يتم العثور على الحساب.');await openDirectChat(user.id)}
+async function openDirectChat(otherId){const {data:existing}=await sb.from('conversation_members').select('conversation_id,conversations!inner(id,type)').eq('user_id',sessionUser.id).eq('conversations.type','direct');let conversationId=null;for(const m of existing||[]){const {data:members}=await sb.from('conversation_members').select('user_id').eq('conversation_id',m.conversation_id);if(members?.some(x=>x.user_id===otherId)){conversationId=m.conversation_id;break}}
+ if(!conversationId){const {data:conv,error}=await sb.from('conversations').insert({type:'direct',created_by:sessionUser.id}).select().single();if(error)return toast(error.message);conversationId=conv.id;const {error:memErr}=await sb.from('conversation_members').insert([{conversation_id:conversationId,user_id:sessionUser.id,role:'owner'},{conversation_id:conversationId,user_id:otherId,role:'member'}]);if(memErr)return toast(memErr.message)}
+ activeConversation=conversationId;navigate('chats');await renderChat()}
+async function loadConversations(){const {data,error}=await sb.from('conversation_members').select('conversation_id,conversations(id,type,title,updated_at)').eq('user_id',sessionUser.id).order('joined_at',{ascending:false});$('conversations-list').innerHTML=error?escapeHtml(error.message):(data||[]).map(c=>`<div class="item"><button class="btn secondary" onclick="activeConversation='${c.conversation_id}';renderChat()">${escapeHtml(c.conversations?.title||'محادثة مباشرة')}</button></div>`).join('')||'<p class="empty">لا توجد محادثات.</p>'}
+async function renderChat(){if(!activeConversation)return;const {data,error}=await sb.from('messages').select('id,sender_id,content,created_at,profiles(username,display_name)').eq('conversation_id',activeConversation).is('deleted_at',null).order('created_at');$('chat-view').classList.remove('hidden');$('chat-view').innerHTML=`<h3>المحادثة</h3><div id="messages">${error?escapeHtml(error.message):(data||[]).map(m=>`<div class="item"><b>${escapeHtml(m.profiles?.display_name||m.profiles?.username||'')}</b><p>${escapeHtml(m.content)}</p></div>`).join('')}</div><textarea id="message-text" class="field" placeholder="اكتب رسالة"></textarea><button class="btn" onclick="sendMessage()">إرسال</button>`}
+async function sendMessage(){const content=$('message-text').value.trim();if(!content||!activeConversation)return;const {error}=await sb.from('messages').insert({conversation_id:activeConversation,sender_id:sessionUser.id,content,message_type:'text'});if(error)return toast(error.message);renderChat()}
+async function loadNotifications(){if(!sessionUser)return;const {data,error}=await sb.from('notifications').select('*').eq('user_id',sessionUser.id).order('created_at',{ascending:false}).limit(50);$('notifications-list').innerHTML=error?escapeHtml(error.message):(data||[]).map(n=>`<div class="panel"><div>${escapeHtml(n.content||n.type)}</div><div class="muted small">${new Date(n.created_at).toLocaleString('ar')}</div>${!n.is_read?`<button class="btn secondary" onclick="markNotification('${n.id}')">تحديد كمقروء</button>`:''}</div>`).join('')||'<div class="empty">لا توجد إشعارات.</div>'}
+async function markNotification(id){const {error}=await sb.from('notifications').update({is_read:true}).eq('id',id);if(error)return toast(error.message);loadNotifications()}
+async function loadSettings(){const {data}=await sb.from('user_settings').select('*').eq('user_id',sessionUser.id).maybeSingle();$('setting-language').value=data?.language||'ar';$('setting-private').value=String(profile.is_private||false)}
+async function saveSettings(){const language=$('setting-language').value,is_private=$('setting-private').value==='true';const {error}=await sb.from('user_settings').upsert({user_id:sessionUser.id,language},{onConflict:'user_id'});if(error)return toast(error.message);const {data,error:profileError}=await sb.from('profiles').update({is_private}).eq('id',sessionUser.id).select().single();if(profileError)return toast(profileError.message);profile=data;toast('تم حفظ الإعدادات.')}
+function openModal(content){$('modal-content').innerHTML=content;$('modal').classList.remove('hidden')}function closeModal(){$('modal').classList.add('hidden')}
+function subscribeRealtime(){realtimeChannels.forEach(c=>sb.removeChannel(c));realtimeChannels=[];const channel=sb.channel('ratman-live-'+sessionUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+sessionUser.id},()=>{loadNotifications();toast('لديك إشعار جديد.')}).subscribe();realtimeChannels.push(channel)}
+async function logout(){for(const c of realtimeChannels)await sb.removeChannel(c);realtimeChannels=[];await sb.auth.signOut();sessionUser=null;profile=null;$('app-screen').classList.add('hidden');$('auth-screen').classList.remove('hidden');showAuth('login-box')}
+async function boot(){if(!initSupabase())return;const {data:{session}}=await sb.auth.getSession();if(session?.user){try{await enterApp(session.user)}catch(e){showMessage('تعذر تحميل الملف الشخصي: '+e.message,true)}}sb.auth.onAuthStateChange(async(event,session)=>{if(event==='PASSWORD_RECOVERY'){showMessage('تم فتح جلسة الاستعادة. عيّن كلمة المرور الجديدة من صفحة الحساب.',false)}else if(event==='SIGNED_OUT'){$('app-screen').classList.add('hidden');$('auth-screen').classList.remove('hidden')}})}
+$('signup-password').addEventListener('input',()=>{const p=$('signup-password').value;let score=(p.length>=8)+( /[A-Z]/.test(p))+( /[0-9]/.test(p))+( /[^A-Za-z0-9]/.test(p));$('password-meter').textContent='قوة كلمة المرور: '+['ضعيفة','متوسطة','جيدة','قوية','قوية جداً'][score]})
+document.addEventListener('DOMContentLoaded',boot);
+</script>
+</body>
+</html>
