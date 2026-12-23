@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>Rat-Man47 | الحساب</title>
+<style>
+:root{--bg:#09090e;--red:#e32936;--red2:#b91422;--white:#fff;--ink:#17171d;--muted:#aaaab5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,Tahoma,Arial,sans-serif;min-height:100vh;min-height:100dvh}
+.screen{min-height:100vh;min-height:100dvh;width:100%;display:flex;align-items:center;justify-content:center;padding:25px 22px}
+.hidden{display:none!important}.auth{width:100%;max-width:470px}.brand{text-align:center;color:var(--red);font-size:clamp(42px,11vw,62px);font-weight:950;letter-spacing:-2px;margin:0 0 42px;text-shadow:0 0 24px #e3293633}
+.field{width:100%;height:60px;border:1.5px solid #55515b;border-radius:7px;background:#17171e;color:#fff;padding:0 17px;font-size:17px;margin:0 0 15px;outline:none}
+.field:focus{border-color:var(--red);box-shadow:0 0 0 3px #e3293625}.field::placeholder{color:#b9b8c1}
+.forgot{display:block;text-align:center;color:#ff424e;font-size:17px;font-weight:700;margin:12px 0 24px;text-decoration:none;cursor:pointer}
+.create-outline{height:58px;width:100%;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:7px;font-size:19px;font-weight:850}
+.primary{width:100%;height:59px;border:0;border-radius:7px;background:var(--red);color:white;font-size:19px;font-weight:850;margin-top:18px}
+.primary:disabled{opacity:.55}.subhead{text-align:center;font-size:25px;font-weight:850;margin:0 0 25px}
+.back{color:#ff5963;display:inline-block;margin-bottom:22px;cursor:pointer;font-weight:700}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:10px 2px}
+.status{min-height:24px;color:#ff858c;font-size:13px;line-height:1.6;margin-top:12px}.status.ok{color:#72d69b}
+.strength{font-size:13px;margin:-7px 2px 13px;color:#ffb0b4;min-height:19px}
+.formtitle{font-size:25px;font-weight:900;text-align:center;margin:0 0 22px}
+select.field{appearance:auto} .gender{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.gender button{background:#1a1a22;border:1px solid #55515b;color:#ddd;border-radius:7px;padding:13px 4px;font-size:14px}
+.gender button.selected{border-color:var(--red);color:#fff;background:#4a171d}
+.whitepage{background:#fff;color:#18181d;min-height:100vh;min-height:100dvh;width:100%;padding:35px 25px;display:flex;flex-direction:column;justify-content:center}
+.whitepage h2{color:var(--red);text-align:center}.whitepage p{font-size:17px;line-height:2.05;text-align:right}
+.whitepage .primary{margin-top:25px}
+@media(max-height:700px){.screen{align-items:flex-start}.brand{margin-bottom:24px}.field{height:54px}}
+</style>
+</head>
+<body>
+<!-- PART 1: Authentication. Keep this section self-contained before Part 2. -->
+<section class="screen" id="loginScreen">
+ <main class="auth">
+  <h1 class="brand">Rat-Man47</h1>
+  <form id="loginForm">
+   <input class="field" id="loginIdentity" autocomplete="username" placeholder="البريد الإلكتروني أو رقم الهاتف أو اليوزر" required>
+   <input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة السر" required>
+   <button class="primary" type="submit">تسجيل الدخول</button>
+   <a class="forgot" id="goForgot">هل نسيت كلمة السر؟</a>
+   <button class="create-outline" type="button" id="goSignup">إنشاء حساب</button>
+   <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
+  </form>
+ </main>
+</section>
+
+<section class="screen hidden" id="signupScreen">
+ <main class="auth">
+  <span class="back" data-back="loginScreen">رجوع</span>
+  <h2 class="formtitle">إنشاء حساب جديد</h2>
+  <form id="signupForm">
+   <input class="field" id="fullName" maxlength="80" placeholder="اسمك / اسم والدك / اسم جدك أو اسم ثنائي" required>
+   <input class="field" id="newUsername" maxlength="24" autocomplete="username" placeholder="اسم المستخدم (username)" required>
+   <div class="note" id="usernameHint">استخدم 3 إلى 24 حرفاً أو رقماً أو _ أو .</div>
+   <div class="gender" id="genderChoices">
+    <button type="button" data-gender="ذكر">ذكر</button><button type="button" data-gender="أنثى">أنثى</button><button type="button" data-gender="غير معلن">عدم الإفصاح</button>
+   </div>
+   <input class="field" id="signupContact" autocomplete="email" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+   <input class="field" id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="كلمة السر (8 أحرف على الأقل)" required>
+   <div class="strength" id="passwordHint"></div>
+   <input class="field" id="entryCode" inputmode="numeric" maxlength="8" placeholder="رمز الدخول (8 أرقام)" required>
+   <div class="note">رمز الدخول حقل مخصص لميزة سنربطها لاحقاً. لن يُستخدم كرمز تحقق من البريد أو الهاتف.</div>
+   <button class="primary" type="submit" id="signupSubmit">إنشاء حسابي</button>
+   <div class="status" id="signupStatus" role="status" aria-live="polite"></div>
+  </form>
+ </main>
+</section>
+
+<section class="screen hidden" id="consentScreen">
+ <main class="whitepage">
+  <h2>قبل إنشاء حسابك</h2>
+  <p>بالموافقة، أنت توافق على شروط الاستخدام وسياسة الخصوصية الخاصة بـ Rat-Man47. سنستخدم المعلومات التي تقدمها لتشغيل حسابك وحمايته، مثل البريد الإلكتروني أو رقم الهاتف وبيانات الجلسة الضرورية.</p>
+  <p>لا يحتاج التطبيق إلى الوصول إلى ملفات جهازك أو ملفات تعريف الارتباط الخاصة بمواقع أخرى أو إشعاراتك أو إعدادات جهازك الخاصة لإنشاء الحساب. أي صلاحية إضافية سنطلبها لاحقاً بشكل منفصل، مع توضيح سببها، ويمكنك رفضها.</p>
+  <button class="primary" id="agreeCreate">موافق وإنشاء الحساب</button>
+  <button class="create-outline" style="margin-top:12px" id="cancelConsent">رجوع</button>
+  <div class="status" id="consentStatus" role="status" aria-live="polite"></div>
+ </main>
+</section>
+
+<section class="screen hidden" id="verifyScreen">
+ <main class="auth">
+  <span class="back" data-back="loginScreen">رجوع</span>
+  <h2 class="formtitle">تأكيد الحساب</h2>
+  <p class="note">أدخل رمز التأكيد الذي أرسلناه إلى وسيلة الاتصال التي سجلت بها.</p>
+  <input class="field" id="verifyCode" inputmode="numeric" maxlength="8" placeholder="رمز التأكيد">
+  <button class="primary" id="verifyButton">تأكيد الحساب</button>
+  <button class="create-outline" id="resendButton" style="margin-top:12px">إعادة إرسال الرمز</button>
+  <div class="status" id="verifyStatus" role="status" aria-live="polite"></div>
+ </main>
+</section>
+
+<section class="screen hidden" id="forgotScreen">
+ <main class="auth">
+  <span class="back" data-back="loginScreen">رجوع</span>
+  <h2 class="formtitle">استعادة الحساب</h2>
+  <input class="field" id="recoveryContact" placeholder="البريد الإلكتروني أو رقم الهاتف">
+  <button class="primary" id="sendRecovery">إرسال رمز / رابط الاستعادة</button>
+  <p class="note">الاستعادة عبر البريد الإلكتروني متاحة من هذه الصفحة. استعادة الهاتف تتطلب إعداد مزود SMS في Supabase. لا يمكن إثبات ملكية الحساب اعتماداً على عنوان IP أو بصمة الجهاز وحدهما.</p>
+  <div class="status" id="recoveryStatus" role="status" aria-live="polite"></div>
+  <hr style="border-color:#34343d;margin:24px 0">
+  <input class="field" id="recoveryUsername" placeholder="اليوزر أو رقم بطاقة الهوية">
+  <button class="create-outline" id="identityRecovery" type="button">طلب مراجعة استعادة الهوية</button>
+  <p class="note">هذا يرسل طلب مراجعة فقط بعد إضافة خدمة آمنة للتحقق. لا نعرض بيانات الاتصال ولا نغيّر كلمة السر اعتماداً على اليوزر أو رقم الهوية وحدهما.</p>
+ </main>
+</section>
+
+<section class="screen hidden" id="successScreen">
+ <main class="auth" style="text-align:center">
+  <h2 class="brand" style="font-size:42px;margin-bottom:20px">Rat-Man47</h2>
+  <h2>تم إنشاء حسابك</h2>
+  <p class="note">تم تأكيد الحساب وتسجيل الدخول. يمكنك الانتقال إلى الجزء التالي من التطبيق.</p>
+  <button class="primary" id="continueButton">متابعة</button>
+ </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const SUPABASE_URL = "https://xuwzaztubfpllfzqrayu.supabase.co";
+ const SUPABASE_KEY = "sb_publishable_6Jc64qBt1doSH55I3SRldw_nKPbXx0r";
+ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+ });
+ const $ = id => document.getElementById(id);
+ const screens = ["loginScreen","signupScreen","consentScreen","verifyScreen","forgotScreen","successScreen"];
+ let pendingSignup = null, selectedGender = "غير معلن", lastSignupContact = "";
+
+ function show(id){ screens.forEach(s=>$(s).classList.toggle("hidden",s!==id)); }
+ function message(id,text,ok=false){ const el=$(id);el.textContent=text;el.className=ok?"status ok":"status"; }
+ function looksLikeEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+ function looksLikePhone(v){return /^\+[1-9]\d{7,14}$/.test(v);}
+ function passwordStrength(v){
+   let score=0;if(v.length>=8)score++;if(/[A-Z]/.test(v))score++;if(/[a-z]/.test(v))score++;if(/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+   return score>=4?"كلمة السر قوية":score===3?"كلمة السر متوسطة — أضف أحرفاً متنوعة ورمزاً":"كلمة السر ضعيفة — استخدم 8 أحرف على الأقل مع أرقام ورموز";
+ }
+ $("signupPassword").addEventListener("input",()=>{$("passwordHint").textContent=passwordStrength($("signupPassword").value)});
+ $("entryCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,8)});
+ $("verifyCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,8)});
+ $("newUsername").addEventListener("input",e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g,"").slice(0,24)});
+ document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
+ $("goSignup").onclick=()=>show("signupScreen");
+ $("goForgot").onclick=()=>show("forgotScreen");
+ $("cancelConsent").onclick=()=>show("signupScreen");
+ $("genderChoices").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+   selectedGender=b.dataset.gender;
+   $("genderChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));
+ });
+
+ $("signupForm").addEventListener("submit",e=>{
+   e.preventDefault();message("signupStatus","");
+   const name=$("fullName").value.trim(), username=$("newUsername").value.trim();
+   const contact=$("signupContact").value.trim(), password=$("signupPassword").value, code=$("entryCode").value;
+   if(!name){message("signupStatus","اكتب اسم الحساب.");return}
+   if(!/^[a-z0-9_.]{3,24}$/.test(username)){message("signupStatus","اليوزر يجب أن يكون 3–24 حرفاً أو رقماً أو _ أو .");return}
+   if(!looksLikeEmail(contact)&&!looksLikePhone(contact)){message("signupStatus","أدخل بريداً صحيحاً أو رقم هاتف دولياً يبدأ بعلامة + ورمز الدولة.");return}
+   if(passwordStrength(password).startsWith("كلمة السر ضعيفة")||password.length<8){message("signupStatus","كلمة السر غير قوية بما يكفي.");return}
+   if(code.length!==8){message("signupStatus","رمز الدخول يجب أن يتكون من 8 أرقام.");return}
+   pendingSignup={name,username,contact,password,gender:selectedGender,entryCode:code};
+   show("consentScreen");
+ });
+
+ $("agreeCreate").onclick=async()=>{
+   if(!pendingSignup)return;
+   $("agreeCreate").disabled=true;message("consentStatus","جارٍ إنشاء الحساب...");
+   const p=pendingSignup, isEmail=looksLikeEmail(p.contact);
+   try{
+     const options={data:{display_name:p.name,username:p.username,gender:p.gender}};
+     const result=isEmail
+       ? await db.auth.signUp({email:p.contact,password:p.password,options})
+       : await db.auth.signUp({phone:p.contact,password:p.password,options});
+     if(result.error)throw result.error;
+     lastSignupContact=p.contact;
+     if(result.data.session){
+       show("successScreen");
+     }else{
+       message("consentStatus","أُنشئ الحساب. أدخل رمز التأكيد الذي أُرسل إلى وسيلة الاتصال.",true);
+       $("verifyCode").value="";show("verifyScreen");
+       // Supabase sends the email/SMS OTP according to the project's Auth settings.
+     }
+   }catch(err){message("consentStatus",friendly(err))}
+   finally{$("agreeCreate").disabled=false}
+ };
+
+ $("verifyButton").onclick=async()=>{
+   const token=$("verifyCode").value.trim();
+   if(token.length<6){message("verifyStatus","أدخل رمز التأكيد كما وصلك.");return}
+   const isEmail=looksLikeEmail(lastSignupContact);
+   const {data,error}=await db.auth.verifyOtp(isEmail
+     ? {email:lastSignupContact,token,type:"signup"}
+     : {phone:lastSignupContact,token,type:"sms"});
+   if(error){message("verifyStatus",friendly(error));return}
+   if(data.session)show("successScreen");else message("verifyStatus","تم التحقق. سجّل الدخول للمتابعة.",true);
+ };
+ $("resendButton").onclick=async()=>{
+   if(!lastSignupContact){message("verifyStatus","ابدأ إنشاء الحساب أولاً.");return}
+   const isEmail=looksLikeEmail(lastSignupContact);
+   const {error}=isEmail
+     ? await db.auth.resend({type:"signup",email:lastSignupContact})
+     : await db.auth.resend({type:"sms",phone:lastSignupContact});
+   message("verifyStatus",error?friendly(error):"تم طلب إعادة إرسال الرمز.",!error);
+ };
+
+ $("loginForm").onsubmit=async e=>{
+   e.preventDefault();message("loginStatus","");
+   const identity=$("loginIdentity").value.trim(),password=$("loginPassword").value;
+   if(looksLikeEmail(identity)||looksLikePhone(identity)){
+     const {data,error}=await db.auth.signInWithPassword(looksLikeEmail(identity)?{email:identity,password}:{phone:identity,password});
+     if(error){message("loginStatus",friendly(error));return}
+     show("successScreen");
+   }else{
+     message("loginStatus","تسجيل الدخول باليوزر يحتاج وظيفة خادمية آمنة للبحث عن الحساب دون كشف البريد أو الهاتف. سنضيفها في مرحلة ربط اليوزر.");
+   }
+ };
+
+ $("sendRecovery").onclick=async()=>{
+   const v=$("recoveryContact").value.trim();
+   if(!looksLikeEmail(v)){message("recoveryStatus","حالياً أدخل البريد الإلكتروني لاستلام رابط إعادة تعيين كلمة السر. استعادة الهاتف تحتاج إعداد SMS.");return}
+   const {error}=await db.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname});
+   message("recoveryStatus",error?friendly(error):"إذا كان البريد مرتبطاً بحساب، فستصله رسالة الاستعادة.",!error);
+ };
+ $("identityRecovery").onclick=()=>message("recoveryStatus","طلب الاستعادة باليوزر أو بطاقة الهوية يحتاج خدمة تحقق ومراجعة بشرية آمنة، ولم نفعّلها بعد.");
+ $("continueButton").onclick=()=>{location.hash="#app";message("loginStatus","تم تسجيل الدخول.");};
+
+ function friendly(err){
+   const m=(err&&err.message)||"حدث خطأ غير متوقع.";
+   if(/already registered|already exists/i.test(m))return "هذا الحساب مسجل مسبقاً. جرّب تسجيل الدخول.";
+   if(/invalid login credentials/i.test(m))return "بيانات الدخول غير صحيحة.";
+   if(/password.*(weak|short)|weak password/i.test(m))return "كلمة السر ضعيفة؛ اختر كلمة أقوى.";
+   if(/rate limit|too many requests/i.test(m))return "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.";
+   return m;
+ }
+
+ db.auth.onAuthStateChange((_event,session)=>{
+   if(session&&session.user){show("successScreen")}
+ });
+ db.auth.getSession().then(({data,error})=>{
+   if(!error&&data.session)show("successScreen");
+ });
+})();
+</script>
+</body>
+</html>
